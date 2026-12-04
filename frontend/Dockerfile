@@ -17,7 +17,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ── 2. Servidor web ─────────────────────────────────────────────────────────
-FROM nginx:1.29-alpine
+FROM nginx:1.31-alpine
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY frontend/nginx/cabeceras-seguridad.conf /etc/nginx/cabeceras-seguridad.conf
 COPY --from=construccion /app/dist/geex-frontend/browser /usr/share/nginx/html
