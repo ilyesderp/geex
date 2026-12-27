@@ -1,0 +1,93 @@
+@if (ficha(); as f) {
+  <div class="ficha">
+    <nav class="indice" aria-label="Apartados de la ficha">
+      <a class="indice__volver" routerLink="/contactos"><mat-icon aria-hidden="true">arrow_back</mat-icon> Contactos</a>
+      @for (s of secciones; track s.ruta) {
+        <a class="indice__enlace" [routerLink]="s.ruta" routerLinkActive="indice__enlace--activo"
+           ariaCurrentWhenActive="page" [class.indice__enlace--futuro]="s.fase && s.fase > 1">
+          <mat-icon aria-hidden="true">{{ s.icono }}</mat-icon>
+          <span class="indice__texto">{{ s.nombre }}</span>
+          @if (s.fase && s.fase > 1) { <span class="indice__fase">Fase {{ s.fase }}</span> }
+        </a>
+      }
+    </nav>
+
+    <div class="detalle">
+      <header class="cabecera">
+        <div class="cabecera__datos">
+          <span class="cabecera__avatar" aria-hidden="true">
+            <mat-icon>{{ f.tipoPersona === 'JURIDICA' ? 'apartment' : 'person' }}</mat-icon>
+          </span>
+          <div class="cabecera__textos">
+            <h1 class="cabecera__nombre">{{ f.nombreCompleto }}</h1>
+            <div class="cabecera__etiquetas">
+              <span class="geex-etiqueta">Código {{ f.codigo }}</span>
+              <span class="geex-etiqueta geex-etiqueta--info">{{ tiposCliente()?.etiqueta(f.tipoCliente) ?? f.tipoCliente }}</span>
+              @if (f.lopd.pendiente) {
+                <a class="geex-etiqueta geex-etiqueta--aviso" routerLink="lopd">
+                  <mat-icon aria-hidden="true">warning</mat-icon> LOPD pendiente
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+        @if (puedeBorrar && !f.enPapelera) {
+          <button matIconButton type="button" [matMenuTriggerFor]="menuFicha" aria-label="Más acciones de la ficha">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menuFicha="matMenu" xPosition="before">
+            <button mat-menu-item type="button" (click)="enviarAPapelera()">
+              <mat-icon>delete</mat-icon><span>Enviar a la papelera</span>
+            </button>
+          </mat-menu>
+        }
+      </header>
+
+      @if (f.enPapelera) {
+        <div class="geex-aviso geex-aviso--advertencia papelera" role="status">
+          <mat-icon aria-hidden="true">delete</mat-icon>
+          <span>Este contacto está en la papelera: no aparece en los listados y no se puede modificar.</span>
+          @if (puedeBorrar) {
+            <button matButton type="button" (click)="restaurar()"><mat-icon>restore_from_trash</mat-icon> Restaurar</button>
+          }
+        </div>
+      }
+
+      <div class="selector">
+        <button type="button" class="selector__boton" [matMenuTriggerFor]="menuSecciones"
+                aria-label="Cambiar de apartado de la ficha">
+          <mat-icon class="selector__icono" aria-hidden="true">{{ seccionActual().icono }}</mat-icon>
+          <span class="selector__textos">
+            <span class="selector__contexto">Apartado</span>
+            <span class="selector__actual">{{ seccionActual().nombre }}</span>
+          </span>
+          <mat-icon class="selector__flecha" aria-hidden="true">expand_more</mat-icon>
+        </button>
+        <mat-menu #menuSecciones="matMenu" class="geex-menu-secciones">
+          @for (s of secciones; track s.ruta) {
+            <a mat-menu-item [routerLink]="s.ruta" [class.geex-menu-secciones__activa]="s === seccionActual()"
+               [attr.aria-current]="s === seccionActual() ? 'page' : null">
+              <mat-icon>{{ s.icono }}</mat-icon>
+              <span>{{ s.nombre }}@if (s.fase && s.fase > 1) { · fase {{ s.fase }} }</span>
+            </a>
+          }
+        </mat-menu>
+      </div>
+
+      <router-outlet />
+    </div>
+  </div>
+} @else if (actual.cargando()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (noEncontrado()) {
+  <section class="geex-pagina geex-vacio">
+    <h1>Contacto no encontrado</h1>
+    <p>No existe o no tienes acceso a él.</p>
+    <a matButton="filled" routerLink="/contactos"><mat-icon>arrow_back</mat-icon> Volver a Contactos</a>
+  </section>
+} @else if (errorCarga()) {
+  <section class="geex-pagina geex-vacio">
+    <p>{{ errorCarga() }}</p>
+    <button matButton="filled" type="button" (click)="actual.cargar(id())"><mat-icon>refresh</mat-icon> Reintentar</button>
+  </section>
+}

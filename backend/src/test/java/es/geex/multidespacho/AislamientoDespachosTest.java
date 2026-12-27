@@ -119,6 +119,22 @@ class AislamientoDespachosTest extends PruebaIntegracion {
         }
     }
 
+    /** Red de seguridad para las tablas nuevas: si una tabla tiene despacho_id, debe tener RLS forzado. */
+    @Test
+    void toda_tabla_con_despacho_tiene_row_level_security_forzado() throws SQLException {
+        try (var c = conexionAdministrador(); var s = c.createStatement(); var rs = s.executeQuery("""
+                select c.relname from pg_class c
+                join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public'
+                join pg_attribute a on a.attrelid = c.oid and a.attname = 'despacho_id' and not a.attisdropped
+                where c.relkind = 'r' and not (c.relrowsecurity and c.relforcerowsecurity)""")) {
+            var sinProteccion = new java.util.ArrayList<String>();
+            while (rs.next()) {
+                sinProteccion.add(rs.getString(1));
+            }
+            assertThat(sinProteccion).as("tablas con despacho_id sin RLS forzado").isEmpty();
+        }
+    }
+
     @Test
     void sin_contexto_el_rol_de_la_aplicacion_no_ve_nada() throws SQLException {
         try (var c = conexionAplicacion(); var s = c.createStatement();

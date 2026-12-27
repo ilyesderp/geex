@@ -1,0 +1,109 @@
+<section class="geex-pagina">
+  <div class="geex-pagina__cabecera">
+    <div>
+      <h1>Campos personalizados</h1>
+      <p>Datos propios del despacho que no están en la ficha estándar. Aparecen en la ficha de cada contacto, en
+        el apartado «Otros datos», y se pueden añadir como columnas al listado de contactos.</p>
+    </div>
+    @if (puedeEditar) {
+      <button matButton="filled" type="button" (click)="abrirNuevo()"><mat-icon>add</mat-icon> Nuevo campo</button>
+    }
+  </div>
+
+  <div class="geex-tarjeta">
+    <div class="cabecera-ficha">
+      <mat-icon aria-hidden="true">groups</mat-icon>
+      <h2>Ficha de contacto</h2>
+      <span class="geex-texto-suave">{{ campos().length }} {{ campos().length === 1 ? 'campo' : 'campos' }}</span>
+    </div>
+
+    @if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+    <ul class="campos" aria-label="Campos personalizados de la ficha de contacto">
+      @for (campo of campos(); track campo.id; let i = $index, primero = $first, ultimo = $last) {
+        <li class="campo" [class.campo--inactivo]="!campo.activo">
+          <mat-icon class="campo__icono" aria-hidden="true">{{ tipo(campo.tipo).icono }}</mat-icon>
+          <div class="campo__texto">
+            <span class="campo__nombre">{{ campo.etiqueta }}</span>
+            <!-- El estado va delante: si la línea no cabe, «…» acorta las opciones, nunca el estado -->
+            <span class="campo__detalle">
+              @if (!campo.activo) { <strong>Desactivado</strong> · }
+              {{ campo.tipoEtiqueta }}
+              @if (campo.tipo === 'LISTA') { · {{ resumenOpciones(campo) }} }
+            </span>
+          </div>
+          @if (puedeEditar) {
+            <div class="campo__acciones">
+              <button matIconButton type="button" [disabled]="primero" (click)="mover(i, -1)"
+                      [attr.aria-label]="'Subir ' + campo.etiqueta" matTooltip="Subir">
+                <mat-icon>arrow_upward</mat-icon>
+              </button>
+              <button matIconButton type="button" [disabled]="ultimo" (click)="mover(i, 1)"
+                      [attr.aria-label]="'Bajar ' + campo.etiqueta" matTooltip="Bajar">
+                <mat-icon>arrow_downward</mat-icon>
+              </button>
+              <mat-slide-toggle [checked]="campo.activo" (change)="cambiarActivo(campo, $event.checked)"
+                                [aria-label]="'Activo: ' + campo.etiqueta" />
+              <button matIconButton type="button" (click)="abrirEdicion(campo)"
+                      [attr.aria-label]="'Editar ' + campo.etiqueta" matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </div>
+          }
+        </li>
+      } @empty {
+        @if (!cargando()) {
+          <li class="geex-vacio vacio">
+            <mat-icon aria-hidden="true">dynamic_form</mat-icon>
+            <span>Todavía no hay campos personalizados.</span>
+            @if (puedeEditar) {
+              <span>Crea uno con «Nuevo campo»: por ejemplo «Número de la Seguridad Social» o «Idioma preferido».</span>
+            }
+          </li>
+        }
+      }
+    </ul>
+  </div>
+</section>
+
+<ng-template #dialogoCampo>
+  <h2 mat-dialog-title>{{ editando() ? 'Editar campo' : 'Nuevo campo' }}</h2>
+  <mat-dialog-content>
+    <form id="form-campo" class="geex-formulario" [formGroup]="formulario" (ngSubmit)="guardar()">
+      <mat-form-field>
+        <mat-label>Nombre del campo</mat-label>
+        <input matInput formControlName="etiqueta" maxlength="80" cdkFocusInitial />
+        @if (formulario.controls.etiqueta.hasError('required')) { <mat-error>Obligatorio</mat-error> }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Tipo de dato</mat-label>
+        <mat-select formControlName="tipo">
+          <mat-select-trigger>{{ tipo(formulario.controls.tipo.value).nombre }}</mat-select-trigger>
+          @for (t of tipos; track t.valor) {
+            <mat-option [value]="t.valor">{{ t.nombre }} · <span class="geex-texto-suave">{{ t.descripcion }}</span></mat-option>
+          }
+        </mat-select>
+        @if (editando()) { <mat-hint>El tipo no se puede cambiar para no perder los datos ya guardados</mat-hint> }
+      </mat-form-field>
+
+      @if (formulario.controls.tipo.value === 'LISTA') {
+        <mat-form-field>
+          <mat-label>Opciones</mat-label>
+          <textarea matInput formControlName="opciones" rows="5" placeholder="Una opción por línea"></textarea>
+          @if (formulario.controls.opciones.touched && !opcionesEscritas().length) {
+            <mat-hint class="error-opciones">Escribe al menos una opción (una por línea)</mat-hint>
+          } @else {
+            <mat-hint>Una opción por línea · {{ opcionesEscritas().length }} de 30</mat-hint>
+          }
+        </mat-form-field>
+      }
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="submit" form="form-campo" [disabled]="guardando()">
+      <mat-icon>check</mat-icon> Guardar
+    </button>
+  </mat-dialog-actions>
+</ng-template>

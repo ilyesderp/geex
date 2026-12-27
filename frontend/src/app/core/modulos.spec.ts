@@ -10,8 +10,10 @@ describe('catálogo de módulos de la pantalla de inicio', () => {
     expect(new Set(MODULOS.map((m) => m.clave)).size).toBe(MODULOS.length);
   });
 
-  it('en la fase 0 solo está disponible Configuración', () => {
-    expect(MODULOS.filter((m) => m.ruta).map((m) => m.clave)).toEqual(['configuracion']);
+  it('solo enlazan los módulos ya construidos (fase 1: Contactos, Renovaciones, Nacionalidades y Plazos)', () => {
+    expect(MODULOS.filter((m) => m.ruta).map((m) => m.clave))
+      .toEqual(['contactos', 'renovaciones', 'nacionalidades', 'configuracion', 'plazos']);
+    expect(MODULOS.filter((m) => m.ruta).every((m) => m.fase <= 1)).toBe(true);
     expect(moduloPorClave('plazos')?.fase).toBe(1);
   });
 });

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { contrasenaNueva, Credenciales, enlaceDelCorreo, iniciarSesion, sinDesbordamientoHorizontal } from './soporte';
+import { gestor, titular } from './cuentas';
+import { enlaceDelCorreo, iniciarSesion, sinDesbordamientoHorizontal } from './soporte';
 
 /*
  * Recorridos clave de la fase 0, en orden: cada prueba parte del estado que deja la anterior
@@ -8,8 +9,6 @@ import { contrasenaNueva, Credenciales, enlaceDelCorreo, iniciarSesion, sinDesbo
 // Sin reintentos: cada prueba depende del estado que deja la anterior (reintentar empezaría por instalar otra vez)
 test.describe.configure({ mode: 'serial', retries: 0 });
 
-const titular: Credenciales = { email: 'titular@despacho-e2e.test', contrasena: contrasenaNueva() };
-const gestor: Credenciales = { email: 'gestor@despacho-e2e.test', contrasena: contrasenaNueva() };
 
 test('instalación inicial: crea el despacho y entra como titular', async ({ page }) => {
   await page.goto('/');
@@ -98,7 +97,7 @@ test('revocación: al desactivar al gestor pierde el acceso al instante', async 
   await iniciarSesion(paginaTitular, titular);
   await paginaTitular.goto('/configuracion/usuarios');
   await paginaTitular.getByRole('row', { name: new RegExp(gestor.email) })
-    .getByRole('button', { name: 'Acciones del usuario' }).click();
+    .getByRole('button', { name: /^Acciones de / }).click();
   await paginaTitular.getByRole('menuitem', { name: 'Desactivar acceso' }).click();
   await paginaTitular.getByRole('dialog').getByRole('button', { name: 'Desactivar' }).click();
   await expect(paginaTitular.getByRole('row', { name: new RegExp(gestor.email) })).toContainText('Desactivado');

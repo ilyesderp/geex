@@ -90,6 +90,34 @@
   flex: 1;
 }
 
+.mosaico__aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px 10px;
+  // Si el texto ocupa dos líneas, una píldora redonda queda deforme: esquinas suaves y líneas equilibradas
+  border-radius: 10px;
+  text-wrap: balance;
+  background: #fff4e0;
+  color: #8a4b00;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  mat-icon {
+    flex: none;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.mosaico__aviso--urgente {
+  background: #fde8e7;
+  color: #b42318;
+}
+
 .mosaico__abrir {
   display: inline-flex;
   align-items: center;

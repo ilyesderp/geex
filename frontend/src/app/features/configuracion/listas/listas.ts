@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { CatalogosService } from '../../../api/generated';
 import { ResumenCatalogo } from '../../../api/generated/model/resumenCatalogo';
 import { ValorVista } from '../../../api/generated/model/valorVista';
+import { ListasDesplegables } from '../../../core/listas-desplegables.service';
 import { SesionService } from '../../../core/sesion/sesion.service';
 import { AvisosService } from '../../../core/ui/avisos.service';
 import { ConfirmacionService } from '../../../core/ui/confirmacion.service';
@@ -31,6 +32,8 @@ export class Listas implements OnInit {
   private readonly api = inject(CatalogosService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacion = inject(ConfirmacionService);
+  /** Caché de las listas que usan los formularios: tras un cambio aquí, que se vuelvan a pedir. */
+  private readonly listasEnUso = inject(ListasDesplegables);
   protected readonly puedeEditar = inject(SesionService).tienePermiso('CONFIGURACION_GESTIONAR');
 
   protected readonly catalogos = signal<ResumenCatalogo[]>([]);
@@ -128,6 +131,7 @@ export class Listas implements OnInit {
     this.valores.set(lista);
     try {
       this.valores.set(await firstValueFrom(this.api.reordenarValores(tipo, { ids: lista.map((v) => v.id) })));
+      this.listasEnUso.olvidar();
     } catch (e) {
       this.avisos.error('No se pudo reordenar', e);
       await this.cargarValores();
@@ -164,6 +168,7 @@ export class Listas implements OnInit {
     try {
       const actualizado = await firstValueFrom(this.api.modificarValor(tipo, valor.id, { etiqueta, activo }));
       this.valores.update((lista) => lista.map((v) => (v.id === valor.id ? actualizado : v)));
+      this.listasEnUso.olvidar();
       await this.refrescarResumen();
     } catch (e) {
       this.avisos.error('No se pudo guardar el cambio', e);
@@ -176,6 +181,7 @@ export class Listas implements OnInit {
   }
 
   private async refrescar(): Promise<void> {
+    this.listasEnUso.olvidar();
     await Promise.all([this.cargarValores(), this.refrescarResumen()]);
   }
 

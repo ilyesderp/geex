@@ -12,7 +12,7 @@ se refieren a ese documento.
 |---|---|---|
 | Automatización de procesos y tareas | 2-3 | ⬜ |
 | Gestión documental de los expedientes | 2 | ⬜ |
-| Gestión eficaz de los plazos procesales | 0 (calendario) · 1-2 | 🟡 |
+| Gestión eficaz de los plazos procesales | 0 (calendario) · 1-2 | 🟡 (motor de plazos ✅: días hábiles y naturales, meses y años de fecha a fecha, prórroga al primer hábil, calendario del despacho; requerimientos y recursos, fase 2) |
 | Comunicación con el cliente (app, avisos, correos, chat, pagos) | 6-7 | ⬜ |
 | Explotación comercial / venta cruzada (campañas) | 6 | ⬜ |
 | Cumplimiento en protección de datos (LOPD/RGPD) | 0 (auditoría, aislamiento) · 1 · 6-7 | 🟡 |
@@ -30,23 +30,23 @@ se refieren a ese documento.
 
 | Requisito | Fase | Estado |
 |---|---|---|
-| Listado sin paginar, con buscador y filtros por cada columna; columnas configurables | 1 | ⬜ |
-| Índice de 16 pestañas siempre visible a la izquierda de la ficha | 1 | ⬜ |
-| Anverso y reverso de la tarjeta de residencia / pasaporte (jpg o pdf) | 1 | ⬜ |
-| Datos genéricos: tipo de persona, código y fecha de alta automáticos, residente, género, tipo de cliente, nombre y dos apellidos, DOI, régimen, nacionalidad, nacimiento, padres, estado civil, procedencia, hijos | 1 | ⬜ (listas desplegables ✅ en fase 0) |
+| Listado sin paginar, con buscador y filtros por cada columna; columnas configurables | 1 | ✅ (también residencia actual, caducidad, siguiente residencia, estado de la renovación y fecha de la nacionalidad; filtro por mes y año de caducidad) |
+| Índice de 16 pestañas siempre visible a la izquierda de la ficha | 1 | ✅ (los apartados de otras fases se ven y explican qué tendrán; selector en móvil) |
+| Anverso y reverso de la tarjeta de residencia / pasaporte (jpg o pdf) | 1 | ✅ (JPG, PNG, WebP o PDF, hasta 10 MB; el tipo se comprueba por el contenido) |
+| Datos genéricos: tipo de persona, código y fecha de alta automáticos, residente, género, tipo de cliente, nombre y dos apellidos, DOI, régimen, nacionalidad, nacimiento, padres, estado civil, procedencia, hijos | 1 | ✅ (el cliente puede ser persona jurídica; DNI, NIE y NIF con su letra de control) |
 | Usuario de acceso del cliente creado al dar de alta | 7 | ⬜ |
-| Medios de contacto múltiples con observaciones; dirección de empadronamiento por defecto; teléfono y correo obligatorios | 1 | ⬜ |
-| Listados y exportación a Excel/PDF por nombre, DOI, tipo, teléfono, correo, nacionalidad, régimen, mes/año de nacionalidad y renovación, procedencia | 1 | ⬜ |
+| Medios de contacto múltiples con observaciones; dirección de empadronamiento por defecto; teléfono y correo obligatorios | 1 | ✅ (el enlace directo a WhatsApp y el envío de correo desde la ficha llegan con las fases 6-7) |
+| Listados y exportación a Excel/PDF por nombre, DOI, tipo, teléfono, correo, nacionalidad, régimen, mes/año de nacionalidad y renovación, procedencia | 1 | ✅ (Excel y PDF con las columnas de la pantalla, auditado y con permiso propio; mes/año de renovación en Contactos y Renovaciones, mes/año de nacionalidad en Nacionalidades) |
 | Imprimir la carátula del cliente / expediente (plantilla Word) | 6 | ⬜ |
-| Contactos vinculados con parentesco obligatorio (10 supuestos) | 1 | ⬜ (lista ✅) |
-| Notas con fecha y usuario automáticos | 1 | ⬜ |
+| Contactos vinculados con parentesco obligatorio (10 supuestos) | 1 | ✅ (parentesco obligatorio; «Otros familiares» con detalle; visible desde las dos fichas) |
+| Notas con fecha y usuario automáticos | 1 | ✅ |
 | Tareas del cliente | 3 | ⬜ |
 | Avisos estandarizados al cliente (SMS / app) con constancia de lectura | 6 | ⬜ |
-| Documentos con carpetas de clasificación; LOPD y consentimiento obligatorios | 2 | ⬜ |
+| Documentos con carpetas de clasificación; LOPD y consentimiento obligatorios | 2 | 🟡 (LOPD ✅ con historial e impreso firmado; el bloqueo al cerrar un expediente y las carpetas, fase 2) |
 | Expedientes del cliente e inicio de expediente con sus datos precargados | 2 | ⬜ |
 | Facturación desde el contacto (provisión de fondos, suplidos, honorarios) | 5 | ⬜ |
-| Residencia: fechas, aviso de renovación 90 / 60 días según régimen, 90 días tras la caducidad, histórico | 1 | ⬜ |
-| Nacionalidad: supuesto (10/5/2/1 años), fecha calculada, segundo apellido | 1 | ⬜ (lista de supuestos ✅) |
+| Residencia: fechas, aviso de renovación 90 / 60 días según régimen, 90 días tras la caducidad, histórico | 1 | ✅ (tarjeta vigente, concesión, caducidad, siguiente residencia, histórico; aviso y plazo legal por régimen con su artículo; «Renovación presentada» y «Renovación concedida») |
+| Nacionalidad: supuesto (10/5/2/1 años), fecha calculada, segundo apellido | 1 | ✅ (inicio de la residencia legal tomado de Residencia; fecha y aviso calculados por supuesto) |
 | Correo bilingüe (español + idioma del cliente) | 6 | ⬜ |
 | Chat privado (no WhatsApp) registrado | 7 | ⬜ |
 | Difusión masiva | 6 | ⬜ |
@@ -79,8 +79,8 @@ se refieren a ese documento.
 | 5. Seguimientos | 2 | ⬜ |
 | 6. Requerimientos: tipo, notificación, días hábiles o naturales, fecha límite, avisos | 2 | ⬜ |
 | 7. Recursos: tipo, organismo, fechas, plazo, resultado | 2 | ⬜ |
-| 8. Renovaciones: listado por mes/año y avisos masivos | 1 · 6 | ⬜ |
-| 9. Nacionalidades: listado y aviso automático | 1 · 6 | ⬜ |
+| 8. Renovaciones: listado por mes/año y avisos masivos | 1 · 6 | 🟡 (listado por mes/año de caducidad, estado y días al siguiente paso ✅; avisos masivos, fase 6) |
+| 9. Nacionalidades: listado y aviso automático | 1 · 6 | 🟡 (listado por mes/año y estado ✅; aviso automático al cliente, fase 6) |
 | 10. Agenda común, sincronizada con Outlook/Google; citas online | 3 · 7 · 8 | ⬜ |
 | 11. Facturación: honorarios, provisiones, suplidos, gastos, abonos; cobrado / parcial / pendiente; exportación | 5 | ⬜ |
 | 12. Check list de trámites (también visible en la app del cliente) | 2 · 7 | ⬜ |
@@ -88,7 +88,7 @@ se refieren a ese documento.
 | 14. Plantillas / escritos sin papel; campañas | 6 | ⬜ |
 | 15. Honorarios predefinidos con descuentos | 5 | ⬜ |
 | 16. Informes | 5 | ⬜ |
-| 17. **Configuración**: totalmente parametrizable; datos del despacho; permisos de cada usuario | **0** | ✅ datos, usuarios, roles y permisos, listas desplegables, calendario, auditoría |
+| 17. **Configuración**: totalmente parametrizable; datos del despacho; permisos de cada usuario | **0** · 1 | ✅ datos, usuarios, roles y permisos, listas desplegables, calendario, auditoría; campos personalizados y reglas de plazos (fase 1) |
 | 18. Enlaces a webs oficiales | 3 | ⬜ |
 | 19. Avisos al cliente por reglas | 6 | ⬜ |
 | 20. Mail desde el programa, eligiendo el destinatario | 6 | ⬜ |
@@ -96,7 +96,7 @@ se refieren a ese documento.
 | 22. Área de clientes: datos, expedientes, documentos compartidos, pagos, bloqueo por impago, consentimientos | 7 | ⬜ |
 | 23. App | 8 | ⬜ |
 | 24. @Firma | 6 | ⬜ |
-| 25. **Plazos**: caducidad de tarjetas (fundamental), documentos, requerimientos, recursos, renovaciones, nacionalidad, envíos a Extranjería | 1-2 | 🟡 (calendario laboral ✅) |
+| 25. **Plazos**: caducidad de tarjetas (fundamental), documentos, requerimientos, recursos, renovaciones, nacionalidad, envíos a Extranjería | 1-2 | 🟡 (renovaciones y nacionalidad ✅ con el calendario laboral; documentos, requerimientos, recursos y envíos a Extranjería, fase 2) |
 
 ## Fase 0: lo entregado
 
@@ -120,4 +120,10 @@ se refieren a ese documento.
 | Avisos de requerimiento | «Cada 5 días antes de la fecha de notificación» (pág. 48) | Aviso cada 5 días hasta contestar + aviso final 2 días hábiles antes del vencimiento (configurable) | Intención: no perder el plazo |
 | Plazo de los recursos | Siempre 30 días naturales (pág. 49) | Unidad configurable: días hábiles, naturales o **meses de fecha a fecha** | La reposición y la alzada son de 1 mes y el contencioso de 2 (Ley 39/2015, Ley 29/1998) |
 | Reglas de extranjería | Plazos fijos (90/60 días…) | Reglas editables con valores iniciales del Reglamento vigente (RD 1155/2024) | El borrador es de 2024; el Reglamento cambió en 2025 |
+| Plazo de renovación | «90 días naturales» tras la caducidad (págs. 20-22) | Se conserva el aviso del borrador (90 días antes; 60 en régimen comunitario) y se añade el plazo legal: desde **2 meses antes** de la caducidad (1 mes en régimen comunitario) hasta **3 meses después**, de fecha a fecha. En Renovaciones, una columna «Estado» (Próxima, Avisar al cliente, En plazo, Caducada: plazo con sanción, Fuera de plazo, Presentada) | RD 1155/2024 arts. 64.1, 71.1, 80.1, 98.4, 177.2 y 178.2; RD 240/2007 art. 11. Los «60/90 días» eran del RD 557/2011, derogado el 20/05/2025 |
+| Supuesto de 5 años de nacionalidad | «Refugiado o protección internacional» (pág. 24) | «Refugiado (condición reconocida)» | El art. 22.1 del Código Civil habla solo de quienes «hayan obtenido la condición de refugiado» |
+| Renovación de inversores | Aviso de 90 días (pág. 21) | Sin fecha de inicio (se presenta mientras esté vigente) y hasta **90 días hábiles** después de la caducidad | Ley 14/2013 art. 76.3 («noventa días posteriores»); los días sin más son hábiles (art. 30.2 Ley 39/2015) |
+| Renovación de protección internacional y «Otros» | Aviso de 90 días (pág. 21) | Protección internacional: sin plazo posterior, el límite es la caducidad (prudencia). «Otros» y los regímenes que añada el despacho usan los valores del RD 1155/2024. Todo editable | La Ley 12/2009 no fija un plazo como el del RD 1155/2024 |
+| Fecha de la nacionalidad | Se calcula desde la residencia inicial (pág. 26) | De fecha a fecha, sin moverla a día hábil (es el primer día posible, no un plazo que vence); aviso 3 meses antes, editable | Código Civil arts. 5.1 y 22.3 |
+| Calendario de años futuros | — | Si el último día cae en un año sin calendario oficial (2027 es provisional), la fecha se marca y se recalcula al cargar los festivos | Los festivos se publican en el BOE cada otoño |
 | Registro de jornada | Solo citado como objetivo (pág. 1) | Fichaje con pausas, correcciones trazadas e informe mensual (fase 8) | Lo exige el art. 34.9 del Estatuto de los Trabajadores |

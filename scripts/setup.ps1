@@ -18,8 +18,25 @@ function Nueva-Contrasena([int]$bytes) {
     return (Nuevo-Secreto $bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
 }
 
+function Nuevo-Alfanumerico([int]$bytes) {
+    $buffer = New-Object byte[] $bytes
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($buffer)
+    return ([System.BitConverter]::ToString($buffer)).Replace('-', '')
+}
+
+# Anade una variable al .env si todavia no esta (versiones nuevas que necesitan mas configuracion)
+function Anadir-SiFalta([string]$nombre, [string]$valor) {
+    $texto = [System.IO.File]::ReadAllText($envPath)
+    if ($texto -notmatch "(?m)^$nombre=") {
+        $separador = if ($texto.Length -gt 0 -and -not $texto.EndsWith("`n")) { [Environment]::NewLine } else { '' }
+        [System.IO.File]::AppendAllText($envPath, "$separador$nombre=$valor" + [Environment]::NewLine,
+            (New-Object System.Text.UTF8Encoding $false))
+        Write-Host "Anadida $nombre al .env." -ForegroundColor Green
+    }
+}
+
 if (Test-Path $envPath) {
-    Write-Host "El archivo .env ya existe; no se modifica." -ForegroundColor Yellow
+    Write-Host "El archivo .env ya existe; se conservan sus valores." -ForegroundColor Yellow
 } else {
     $contenido = @(
         "# Generado por scripts/setup.ps1 - NO subir a git",
@@ -33,6 +50,10 @@ if (Test-Path $envPath) {
     [System.IO.File]::WriteAllLines($envPath, $contenido, (New-Object System.Text.UTF8Encoding $false))
     Write-Host "Creado .env con secretos aleatorios." -ForegroundColor Green
 }
+
+# Fase 1: almacen privado de archivos (SeaweedFS)
+Anadir-SiFalta 'GEEX_S3_ACCESS_KEY' (Nuevo-Alfanumerico 10)
+Anadir-SiFalta 'GEEX_S3_SECRET_KEY' (Nueva-Contrasena 30)
 
 git -C $raiz config core.hooksPath .githooks
 Write-Host "Git hooks activados (.githooks)." -ForegroundColor Green

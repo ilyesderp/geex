@@ -13,3 +13,7 @@ backend/mvnw text eol=lf
 *.png binary
 *.jpg binary
 *.ico binary
+*.ttf binary
+*.woff2 binary
+*.pdf binary
+*.xlsx binary

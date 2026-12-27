@@ -1,0 +1,111 @@
+.cabecera-ficha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--geex-borde);
+
+  mat-icon {
+    flex: none;
+    color: var(--geex-azul);
+  }
+
+  h2 {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.05rem;
+  }
+
+  span {
+    flex: none;
+    font-size: 0.85rem;
+  }
+}
+
+.campos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--geex-borde);
+}
+
+.campo__icono {
+  flex: none;
+  color: var(--geex-texto-suave);
+}
+
+.campo__texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.campo__nombre {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.campo__detalle {
+  font-size: 0.85rem;
+  color: var(--geex-texto-suave);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.campo__acciones {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.campo--inactivo .campo__nombre {
+  color: var(--geex-texto-suave);
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  mat-icon {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+    color: #b6c0d0;
+  }
+}
+
+.error-opciones {
+  color: var(--mat-sys-error);
+}
+
+// Móvil: las acciones pasan debajo del nombre para que este no quede reducido a unas letras
+@media (max-width: 600px) {
+  .campo {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .campo__texto {
+    flex-basis: calc(100% - 36px);
+  }
+
+  .campo__acciones {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

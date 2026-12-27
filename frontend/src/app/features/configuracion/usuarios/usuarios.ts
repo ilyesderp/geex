@@ -1,5 +1,4 @@
-import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, inject, OnInit, signal, TemplateRef, viewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, TemplateRef, viewChild } from '@angular/core';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -7,44 +6,67 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { firstValueFrom } from 'rxjs';
 import { UsuariosService } from '../../../api/generated';
 import { UsuarioDespacho } from '../../../api/generated/model/usuarioDespacho';
 import { Rol, ROLES } from '../../../core/roles';
 import { AvisosService } from '../../../core/ui/avisos.service';
 import { ConfirmacionService } from '../../../core/ui/confirmacion.service';
+import { Lista } from '../../../shared/lista/lista';
+import { ColumnaLista, FiltroLista } from '../../../shared/lista/lista.model';
+import { PlantillaAcciones, PlantillaCelda, PlantillaFilaMovil } from '../../../shared/lista/plantillas';
+
+const ESTADOS: { valor: UsuarioDespacho['estado']; etiqueta: string }[] = [
+  { valor: 'ACTIVO', etiqueta: 'Activo' },
+  { valor: 'PENDIENTE_ACTIVACION', etiqueta: 'Pendiente de activar' },
+  { valor: 'DESACTIVADO', etiqueta: 'Desactivado' },
+];
 
 @Component({
   selector: 'geex-usuarios',
-  imports: [ReactiveFormsModule, FormsModule, DatePipe, MatTableModule, MatSortModule, MatButtonModule, MatIconModule,
-    MatMenuModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatProgressBarModule],
+  imports: [ReactiveFormsModule, FormsModule, Lista, PlantillaCelda, PlantillaFilaMovil, PlantillaAcciones,
+    MatButtonModule, MatIconModule, MatMenuModule, MatDialogModule, MatFormFieldModule, MatInputModule,
+    MatSelectModule],
   templateUrl: './usuarios.html',
   styles: `
-    .persona { display: flex; flex-direction: column; padding: 6px 0; }
-    .persona small { color: var(--geex-texto-suave); overflow-wrap: anywhere; }
-    .resumen-movil { align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 0.85rem; }
+    .persona { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .persona > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .persona small { color: var(--geex-texto-suave); }
+    .resumen-movil { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.85rem; }
+    .resumen-movil__rol { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .usted { font-size: 0.75rem; color: var(--geex-azul); font-weight: 600; margin-left: 6px; }
-    .buscador { width: 100%; max-width: 380px; }
-    .col-acciones { width: 56px; text-align: right; }
   `,
 })
-export class Usuarios implements OnInit, AfterViewInit {
+export class Usuarios implements OnInit {
   private readonly api = inject(UsuariosService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacion = inject(ConfirmacionService);
   private readonly dialogo = inject(MatDialog);
-  private readonly orden = viewChild(MatSort);
   private readonly plantillaInvitar = viewChild.required<TemplateRef<unknown>>('dialogoInvitar');
   private readonly plantillaRol = viewChild.required<TemplateRef<unknown>>('dialogoRol');
   private dialogoAbierto: MatDialogRef<unknown> | null = null;
 
   protected readonly roles = ROLES;
-  protected readonly columnas = ['nombre', 'rolEtiqueta', 'estado', 'ultimoAcceso', 'acciones'];
-  protected readonly datos = new MatTableDataSource<UsuarioDespacho>([]);
+  protected readonly usuarios = signal<UsuarioDespacho[]>([]);
+  protected readonly idUsuario = (u: UsuarioDespacho) => u.id;
+  protected readonly textoBusqueda = (u: UsuarioDespacho) => `${u.nombre} ${u.apellidos} ${u.email} ${u.rolEtiqueta}`;
+
+  protected readonly columnas: ColumnaLista<UsuarioDespacho>[] = [
+    { clave: 'nombre', titulo: 'Nombre', valor: (u) => `${u.nombre} ${u.apellidos}`, ordenable: true, fija: true,
+      peso: 2.2, minimo: 230 },
+    { clave: 'rol', titulo: 'Rol', valor: (u) => u.rolEtiqueta, ordenable: true, peso: 1.4, minimo: 170 },
+    { clave: 'estado', titulo: 'Estado', valor: (u) => this.textoEstado(u.estado), ordenable: true,
+      peso: 1, minimo: 160 },
+    { clave: 'ultimoAcceso', titulo: 'Último acceso', ordenable: true, peso: 1, minimo: 140, formato: 'fecha-hora',
+      valor: (u) => (u.ultimoAcceso ? new Date(u.ultimoAcceso) : null) },
+  ];
+
+  protected readonly filtros: FiltroLista<UsuarioDespacho>[] = [
+    { clave: 'rol', titulo: 'Rol', valor: (u) => u.rol,
+      opciones: ROLES.map((r) => ({ valor: r.valor, etiqueta: r.nombre })) },
+    { clave: 'estado', titulo: 'Estado', valor: (u) => u.estado, opciones: ESTADOS },
+  ];
   protected readonly cargando = signal(true);
   protected readonly invitando = signal(false);
   protected readonly usuarioRol = signal<UsuarioDespacho | null>(null);
@@ -57,21 +79,8 @@ export class Usuarios implements OnInit, AfterViewInit {
     rol: ['GESTOR' as Rol, Validators.required],
   });
 
-  constructor() {
-    this.datos.filterPredicate = (u, filtro) =>
-      normalizar(`${u.nombre} ${u.apellidos} ${u.email} ${u.rolEtiqueta}`).includes(filtro);
-  }
-
   async ngOnInit(): Promise<void> {
     await this.cargar();
-  }
-
-  ngAfterViewInit(): void {
-    this.datos.sort = this.orden() ?? null;
-  }
-
-  protected filtrar(texto: string): void {
-    this.datos.filter = normalizar(texto);
   }
 
   protected claseEstado(estado: UsuarioDespacho['estado']): string {
@@ -159,15 +168,11 @@ export class Usuarios implements OnInit, AfterViewInit {
   private async cargar(): Promise<void> {
     this.cargando.set(true);
     try {
-      this.datos.data = await firstValueFrom(this.api.listarUsuarios());
+      this.usuarios.set(await firstValueFrom(this.api.listarUsuarios()));
     } catch (e) {
       this.avisos.error('No se pudo cargar la lista de usuarios', e);
     } finally {
       this.cargando.set(false);
     }
   }
-}
-
-function normalizar(texto: string): string {
-  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }

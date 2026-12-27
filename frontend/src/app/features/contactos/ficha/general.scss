@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  // Espacio para la barra de cambios fija, para que no tape el último campo
+  padding-bottom: 88px;
+}
+
+.general {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bloque__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+
+  mat-icon {
+    flex: none;
+    color: var(--geex-azul);
+  }
+}
+
+.bloque > p {
+  margin: -6px 0 12px;
+}
+
+.bloque--vinculo {
+  border-left: 4px solid var(--geex-turquesa);
+}
+
+.medios__titulo {
+  font-size: 0.95rem;
+  color: var(--geex-marino);
+  margin: 16px 0 8px;
+}
+
+.medios__ayuda {
+  margin: -4px 0 8px;
+  font-size: 0.85rem;
+}
+
+.medios,
+.direcciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.medio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 40px;
+  gap: 8px 12px;
+  align-items: start;
+}
+
+.medio__quitar {
+  margin-top: 8px;
+}
+
+.direccion {
+  border: 1px solid var(--geex-borde);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 0;
+  min-width: 0;
+}
+
+.direccion__cabecera {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  // El borde del tipo no debe tocar la etiqueta flotante de la dirección
+  margin-bottom: 12px;
+}
+
+.direccion__tipo {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 300px;
+}
+
+.direccion__campos {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.direccion__via {
+  grid-column: span 2;
+}
+
+.acciones-nuevo {
+  padding-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+  .direccion__campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  // Teléfono y observaciones, uno debajo de otro; el botón de quitar junto al número
+  .medio {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+
+  .medio__obs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .medio__quitar {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .direccion__campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .direccion__via {
+    grid-column: auto;
+  }
+}

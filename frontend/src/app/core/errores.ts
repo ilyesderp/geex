@@ -14,6 +14,11 @@ export function problemaDe(error: unknown): ProblemaApi {
     if (error.status === 0) {
       return { status: 0, codigo: 'SIN_CONEXION', detail: 'No se puede conectar con el servidor. Comprueba tu conexión.' };
     }
+    // El proxy (nginx o el servidor de desarrollo) responde, pero el servidor de GEEX no está disponible
+    if ([502, 503, 504].includes(error.status)) {
+      return { status: error.status, codigo: 'SERVIDOR_NO_DISPONIBLE',
+        detail: 'El servidor de GEEX no responde en este momento. Inténtalo de nuevo en unos minutos.' };
+    }
     const cuerpo = error.error;
     if (cuerpo && typeof cuerpo === 'object') {
       return { status: error.status, ...(cuerpo as ProblemaApi) };

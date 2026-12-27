@@ -9,13 +9,13 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { MatIconRegistry } from '@angular/material/icon';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideApi } from './api/generated';
 import { routes } from './app.routes';
+import { provideFechasEs } from './core/adaptador-fechas';
 import { PaginadorEspanol } from './core/ui/paginador-es';
 import { autenticacionInterceptor } from './core/sesion/autenticacion.interceptor';
 
@@ -28,8 +28,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch(), withInterceptors([autenticacionInterceptor])),
     // Las rutas del cliente generado ya empiezan por /api: misma URL que el frontend (proxy en desarrollo)
     provideApi({ basePath: '' }),
-    provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'es-ES' },
+    provideFechasEs(),
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline', subscriptSizing: 'dynamic' } },
     { provide: MatPaginatorIntl, useClass: PaginadorEspanol },
     { provide: LOCALE_ID, useValue: 'es' },

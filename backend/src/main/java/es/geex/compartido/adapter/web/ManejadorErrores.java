@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -69,6 +71,26 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
         detalle.setTitle("Conflicto de edición");
         detalle.setProperty("codigo", "CONFLICTO_EDICION");
         return detalle;
+    }
+
+    /** Dos peticiones simultáneas crean el mismo dato único (p. ej. dos pestañas guardando a la vez). */
+    @ExceptionHandler(DuplicateKeyException.class)
+    ProblemDetail duplicado() {
+        var detalle = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Ya existe un registro igual. Recarga la página e inténtalo de nuevo.");
+        detalle.setTitle("Registro duplicado");
+        detalle.setProperty("codigo", "REGISTRO_DUPLICADO");
+        return detalle;
+    }
+
+    @Override
+    protected @Nullable ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException e, HttpHeaders cabeceras, HttpStatusCode estado, WebRequest peticion) {
+        var detalle = ProblemDetail.forStatusAndDetail(HttpStatus.CONTENT_TOO_LARGE,
+                "El archivo supera el tamaño máximo permitido (10 MB).");
+        detalle.setTitle("Archivo demasiado grande");
+        detalle.setProperty("codigo", "ARCHIVO_DEMASIADO_GRANDE");
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(detalle);
     }
 
     @ExceptionHandler(Exception.class)

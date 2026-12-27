@@ -1,6 +1,26 @@
 {
   "components" : {
     "schemas" : {
+      "ArchivoVista" : {
+        "properties" : {
+          "nombre" : {
+            "type" : "string"
+          },
+          "subidoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "tamano" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "tipo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "nombre", "subidoEn", "tamano", "tipo" ],
+        "type" : "object"
+      },
       "CalendarioAnual" : {
         "properties" : {
           "anio" : {
@@ -25,6 +45,34 @@
           }
         },
         "required" : [ "anio", "comunidadAutonoma", "dias", "nombreComunidad", "puedeEditarGlobales" ],
+        "type" : "object"
+      },
+      "CambioCampo" : {
+        "properties" : {
+          "activo" : {
+            "type" : "boolean"
+          },
+          "etiqueta" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "opciones" : {
+            "items" : {
+              "maxLength" : 80,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "etiqueta" ],
         "type" : "object"
       },
       "CambioContrasena" : {
@@ -75,6 +123,160 @@
           }
         },
         "required" : [ "etiqueta" ],
+        "type" : "object"
+      },
+      "CampoVista" : {
+        "properties" : {
+          "activo" : {
+            "type" : "boolean"
+          },
+          "clave" : {
+            "type" : "string"
+          },
+          "etiqueta" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "opciones" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "orden" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tipo" : {
+            "enum" : [ "TEXTO", "NUMERO", "FECHA", "SI_NO", "LISTA" ],
+            "type" : "string"
+          },
+          "tipoEtiqueta" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activo", "clave", "etiqueta", "id", "opciones", "orden", "tipo", "tipoEtiqueta", "version" ],
+        "type" : "object"
+      },
+      "Colaborador" : {
+        "properties" : {
+          "activo" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "activo", "id", "nombre" ],
+        "type" : "object"
+      },
+      "ConfiguracionVista" : {
+        "properties" : {
+          "busqueda" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "columnas" : {
+            "items" : {
+              "maxLength" : 60,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 60,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "filtros" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
+          },
+          "orden" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrdenVista"
+            },
+            "maxItems" : 3,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "busqueda", "columnas", "filtros", "orden" ],
+        "type" : "object"
+      },
+      "ConsentimientoVista" : {
+        "properties" : {
+          "documento" : {
+            "$ref" : "#/components/schemas/ArchivoVista"
+          },
+          "fecha" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "otorgado" : {
+            "type" : "boolean"
+          },
+          "registradoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "registradoPor" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "TRATAMIENTO_DATOS", "COMUNICACIONES_COMERCIALES" ],
+            "type" : "string"
+          },
+          "tipoEtiqueta" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "documento", "fecha", "id", "otorgado", "registradoEn", "registradoPor", "tipo", "tipoEtiqueta" ],
+        "type" : "object"
+      },
+      "ContactoEnPapelera" : {
+        "properties" : {
+          "borradoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "borradoPor" : {
+            "type" : "string"
+          },
+          "codigo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nombreCompleto" : {
+            "type" : "string"
+          },
+          "tipoCliente" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "borradoEn", "borradoPor", "codigo", "id", "nombreCompleto", "tipoCliente" ],
         "type" : "object"
       },
       "DatosDespachoPeticion" : {
@@ -143,6 +345,154 @@
         "required" : [ "comunidadAutonoma", "municipio", "nombre", "provincia", "version" ],
         "type" : "object"
       },
+      "DatosFicha" : {
+        "properties" : {
+          "apellido1" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "apellido2" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "campos" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          },
+          "colaboradorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "direcciones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Direccion"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "emails" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Email"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "estadoCivil" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fechaNacimiento" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "genero" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "hijosMenoresNacidosEspana" : {
+            "type" : "boolean"
+          },
+          "lugarNacimiento" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nacionalidad" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nombre" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nombreMadre" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nombrePadre" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "numeroDocumento" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "numeroHijos" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "otrosDatos" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "regimen" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "residente" : {
+            "type" : "boolean"
+          },
+          "telefonos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Telefono"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "tipoCliente" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipoDocumento" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipoPersona" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "campos", "direcciones", "emails", "nombre", "telefonos", "tipoCliente", "tipoPersona" ],
+        "type" : "object"
+      },
+      "DatosVista" : {
+        "properties" : {
+          "configuracion" : {
+            "$ref" : "#/components/schemas/ConfiguracionVista"
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "predeterminada" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "configuracion", "nombre" ],
+        "type" : "object"
+      },
       "DescripcionPermiso" : {
         "properties" : {
           "descripcion" : {
@@ -152,7 +502,7 @@
             "type" : "string"
           },
           "permiso" : {
-            "enum" : [ "CONTACTOS_VER", "CONTACTOS_EDITAR", "CONTACTOS_BORRAR", "EXPEDIENTES_VER", "EXPEDIENTES_EDITAR", "EXPEDIENTES_REVISAR", "EXPEDIENTES_CERRAR", "EXPEDIENTES_BORRAR", "DOCUMENTOS_VER", "DOCUMENTOS_EDITAR", "DOCUMENTOS_BORRAR", "TAREAS_VER_TODAS", "TAREAS_ASIGNAR", "PLAZOS_VER", "AGENDA_VER", "AGENDA_EDITAR", "FACTURACION_VER", "FACTURACION_EMITIR", "FACTURACION_RECTIFICAR", "HONORARIOS_GESTIONAR", "COLABORADORES_VER", "COLABORADORES_GESTIONAR", "COMUNICACIONES_ENVIAR", "DIFUSION_ENVIAR", "PLANTILLAS_GESTIONAR", "INFORMES_VER", "IMPORTACION_EJECUTAR", "JORNADA_GESTIONAR", "USUARIOS_GESTIONAR", "PERMISOS_GESTIONAR", "CONFIGURACION_GESTIONAR", "AUDITORIA_VER" ],
+            "enum" : [ "CONTACTOS_VER", "CONTACTOS_EDITAR", "CONTACTOS_BORRAR", "CONTACTOS_EXPORTAR", "EXPEDIENTES_VER", "EXPEDIENTES_EDITAR", "EXPEDIENTES_REVISAR", "EXPEDIENTES_CERRAR", "EXPEDIENTES_BORRAR", "DOCUMENTOS_VER", "DOCUMENTOS_EDITAR", "DOCUMENTOS_BORRAR", "TAREAS_VER_TODAS", "TAREAS_ASIGNAR", "PLAZOS_VER", "AGENDA_VER", "AGENDA_EDITAR", "FACTURACION_VER", "FACTURACION_EMITIR", "FACTURACION_RECTIFICAR", "HONORARIOS_GESTIONAR", "COLABORADORES_VER", "COLABORADORES_GESTIONAR", "COMUNICACIONES_ENVIAR", "DIFUSION_ENVIAR", "PLANTILLAS_GESTIONAR", "INFORMES_VER", "IMPORTACION_EJECUTAR", "JORNADA_GESTIONAR", "USUARIOS_GESTIONAR", "PERMISOS_GESTIONAR", "CONFIGURACION_GESTIONAR", "AUDITORIA_VER" ],
             "type" : "string"
           }
         },
@@ -267,6 +617,130 @@
         "required" : [ "ambito", "ambitoEtiqueta", "comunidad", "descripcion", "editable", "fecha", "id", "provisional" ],
         "type" : "object"
       },
+      "Direccion" : {
+        "properties" : {
+          "codigoPostal" : {
+            "maxLength" : 10,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "municipio" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "observaciones" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pais" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "provincia" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipo" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "via" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "tipo", "via" ],
+        "type" : "object"
+      },
+      "DireccionDto" : {
+        "properties" : {
+          "codigoPostal" : {
+            "type" : "string"
+          },
+          "municipio" : {
+            "type" : "string"
+          },
+          "observaciones" : {
+            "type" : "string"
+          },
+          "pais" : {
+            "type" : "string"
+          },
+          "provincia" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string"
+          },
+          "via" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigoPostal", "municipio", "observaciones", "pais", "provincia", "tipo", "via" ],
+        "type" : "object"
+      },
+      "Duracion" : {
+        "properties" : {
+          "cantidad" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unidad" : {
+            "enum" : [ "DIAS_HABILES", "DIAS_NATURALES", "MESES", "ANIOS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "cantidad", "unidad" ],
+        "type" : "object"
+      },
+      "DuracionEntrada" : {
+        "properties" : {
+          "cantidad" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unidad" : {
+            "enum" : [ "DIAS_HABILES", "DIAS_NATURALES", "MESES", "ANIOS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "unidad" ],
+        "type" : "object"
+      },
+      "Email" : {
+        "properties" : {
+          "direccion" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "observaciones" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "direccion" ],
+        "type" : "object"
+      },
+      "EmailDto" : {
+        "properties" : {
+          "direccion" : {
+            "type" : "string"
+          },
+          "observaciones" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "direccion", "observaciones" ],
+        "type" : "object"
+      },
       "EmailPeticion" : {
         "properties" : {
           "email" : {
@@ -303,6 +777,57 @@
         "required" : [ "accion", "actor", "descripcion", "entidadId", "entidadTipo", "ocurridoEn" ],
         "type" : "object"
       },
+      "EntradaRenovacionDto" : {
+        "properties" : {
+          "fechaCaducidad" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fechaConcesion" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "siguienteTipo" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipo" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "fechaCaducidad", "tipo" ],
+        "type" : "object"
+      },
+      "EntradaResidenciaDto" : {
+        "properties" : {
+          "fechaCaducidad" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fechaConcesion" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fechaResidenciaInicial" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "siguienteTipo" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipo" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "EstadoInstalacion" : {
         "properties" : {
           "instalado" : {
@@ -310,6 +835,21 @@
           }
         },
         "required" : [ "instalado" ],
+        "type" : "object"
+      },
+      "EstadoLopd" : {
+        "properties" : {
+          "comunicacionesComerciales" : {
+            "type" : "boolean"
+          },
+          "pendiente" : {
+            "type" : "boolean"
+          },
+          "tratamientoDatos" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "comunicacionesComerciales", "pendiente", "tratamientoDatos" ],
         "type" : "object"
       },
       "FestivoGlobalPeticion" : {
@@ -351,6 +891,306 @@
           }
         },
         "required" : [ "descripcion", "fecha" ],
+        "type" : "object"
+      },
+      "FichaContacto" : {
+        "properties" : {
+          "actualizadoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "apellido1" : {
+            "type" : "string"
+          },
+          "apellido2" : {
+            "type" : "string"
+          },
+          "campos" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          },
+          "codigo" : {
+            "type" : "string"
+          },
+          "colaborador" : {
+            "$ref" : "#/components/schemas/Colaborador"
+          },
+          "creadoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "direcciones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DireccionDto"
+            },
+            "type" : "array"
+          },
+          "documentoAnverso" : {
+            "$ref" : "#/components/schemas/ArchivoVista"
+          },
+          "documentoReverso" : {
+            "$ref" : "#/components/schemas/ArchivoVista"
+          },
+          "emails" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EmailDto"
+            },
+            "type" : "array"
+          },
+          "enPapelera" : {
+            "type" : "boolean"
+          },
+          "estadoCivil" : {
+            "type" : "string"
+          },
+          "fechaAlta" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fechaNacimiento" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "genero" : {
+            "type" : "string"
+          },
+          "hijosMenoresNacidosEspana" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lopd" : {
+            "$ref" : "#/components/schemas/EstadoLopd"
+          },
+          "lugarNacimiento" : {
+            "type" : "string"
+          },
+          "nacionalidad" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "nombreCompleto" : {
+            "type" : "string"
+          },
+          "nombreMadre" : {
+            "type" : "string"
+          },
+          "nombrePadre" : {
+            "type" : "string"
+          },
+          "numeroDocumento" : {
+            "type" : "string"
+          },
+          "numeroHijos" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "otrosDatos" : {
+            "type" : "string"
+          },
+          "regimen" : {
+            "type" : "string"
+          },
+          "residente" : {
+            "type" : "boolean"
+          },
+          "telefonos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TelefonoDto"
+            },
+            "type" : "array"
+          },
+          "tipoCliente" : {
+            "type" : "string"
+          },
+          "tipoDocumento" : {
+            "type" : "string"
+          },
+          "tipoPersona" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "actualizadoEn", "apellido1", "apellido2", "campos", "codigo", "colaborador", "creadoEn", "direcciones", "documentoAnverso", "documentoReverso", "emails", "enPapelera", "estadoCivil", "fechaAlta", "fechaNacimiento", "genero", "hijosMenoresNacidosEspana", "id", "lopd", "lugarNacimiento", "nacionalidad", "nombre", "nombreCompleto", "nombreMadre", "nombrePadre", "numeroDocumento", "numeroHijos", "otrosDatos", "regimen", "residente", "telefonos", "tipoCliente", "tipoDocumento", "tipoPersona", "version" ],
+        "type" : "object"
+      },
+      "FilaContacto" : {
+        "properties" : {
+          "apellido1" : {
+            "type" : "string"
+          },
+          "apellido2" : {
+            "type" : "string"
+          },
+          "caducidadTarjeta" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "campos" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          },
+          "codigo" : {
+            "type" : "string"
+          },
+          "colaboradorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "estadoRenovacion" : {
+            "type" : "string"
+          },
+          "estadoRenovacionEtiqueta" : {
+            "type" : "string"
+          },
+          "fechaAlta" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nacionalidad" : {
+            "type" : "string"
+          },
+          "nacionalidadDesde" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "nombreCompleto" : {
+            "type" : "string"
+          },
+          "numeroDocumento" : {
+            "type" : "string"
+          },
+          "regimen" : {
+            "type" : "string"
+          },
+          "residente" : {
+            "type" : "boolean"
+          },
+          "siguienteTipoResidencia" : {
+            "type" : "string"
+          },
+          "telefono1" : {
+            "type" : "string"
+          },
+          "telefono2" : {
+            "type" : "string"
+          },
+          "tipoCliente" : {
+            "type" : "string"
+          },
+          "tipoDocumento" : {
+            "type" : "string"
+          },
+          "tipoPersona" : {
+            "type" : "string"
+          },
+          "tipoResidencia" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "apellido1", "apellido2", "caducidadTarjeta", "campos", "codigo", "colaboradorId", "email", "estadoRenovacion", "estadoRenovacionEtiqueta", "fechaAlta", "id", "nacionalidad", "nacionalidadDesde", "nombre", "nombreCompleto", "numeroDocumento", "regimen", "residente", "siguienteTipoResidencia", "telefono1", "telefono2", "tipoCliente", "tipoDocumento", "tipoPersona", "tipoResidencia" ],
+        "type" : "object"
+      },
+      "FilaPlazo" : {
+        "properties" : {
+          "apertura" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "aviso" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "calendarioConfirmado" : {
+            "type" : "boolean"
+          },
+          "claveRegla" : {
+            "type" : "string"
+          },
+          "codigo" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "contactoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "dias" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "documento" : {
+            "type" : "string"
+          },
+          "estado" : {
+            "type" : "string"
+          },
+          "estadoEtiqueta" : {
+            "type" : "string"
+          },
+          "fechaBase" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fundamento" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "limite" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "limiteSinProrroga" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "presentadaEl" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "siguienteHito" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "siguienteTipo" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "RENOVACION_RESIDENCIA", "NACIONALIDAD" ],
+            "type" : "string"
+          },
+          "tipoResidencia" : {
+            "type" : "string"
+          },
+          "vencimiento" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "apertura", "aviso", "calendarioConfirmado", "claveRegla", "codigo", "contactoId", "dias", "documento", "estado", "estadoEtiqueta", "fechaBase", "fundamento", "id", "limite", "limiteSinProrroga", "nombre", "presentadaEl", "siguienteHito", "siguienteTipo", "tipo", "tipoResidencia", "vencimiento" ],
         "type" : "object"
       },
       "InfoEnlace" : {
@@ -456,6 +1296,84 @@
         "required" : [ "contrasena", "email" ],
         "type" : "object"
       },
+      "NacionalidadDto" : {
+        "properties" : {
+          "segundoApellido" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "supuesto" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NotaVista" : {
+        "properties" : {
+          "autor" : {
+            "type" : "string"
+          },
+          "autorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "creadaEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "puedeBorrar" : {
+            "type" : "boolean"
+          },
+          "texto" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "autor", "autorId", "creadaEn", "id", "puedeBorrar", "texto" ],
+        "type" : "object"
+      },
+      "NuevaNota" : {
+        "properties" : {
+          "texto" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "texto" ],
+        "type" : "object"
+      },
+      "NuevoCampo" : {
+        "properties" : {
+          "etiqueta" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "opciones" : {
+            "items" : {
+              "maxLength" : 80,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "tipo" : {
+            "enum" : [ "TEXTO", "NUMERO", "FECHA", "SI_NO", "LISTA" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "etiqueta", "tipo" ],
+        "type" : "object"
+      },
       "NuevoOrden" : {
         "properties" : {
           "ids" : {
@@ -464,6 +1382,21 @@
               "type" : "string"
             },
             "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "ids" ],
+        "type" : "object"
+      },
+      "NuevoOrdenCampos" : {
+        "properties" : {
+          "ids" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
             "type" : "array"
           }
         },
@@ -479,6 +1412,41 @@
           }
         },
         "required" : [ "etiqueta" ],
+        "type" : "object"
+      },
+      "NuevoVinculo" : {
+        "properties" : {
+          "detalle" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "parentesco" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "vinculadoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "parentesco", "vinculadoId" ],
+        "type" : "object"
+      },
+      "OrdenVista" : {
+        "properties" : {
+          "campo" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "direccion" : {
+            "enum" : [ "ASC", "DESC" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "campo", "direccion" ],
         "type" : "object"
       },
       "PaginaAuditoria" : {
@@ -505,6 +1473,38 @@
         "required" : [ "entradas", "pagina", "tamano", "total" ],
         "type" : "object"
       },
+      "PaginaContactos" : {
+        "properties" : {
+          "filas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FilaContacto"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "filas", "total" ],
+        "type" : "object"
+      },
+      "PaginaPlazos" : {
+        "properties" : {
+          "filas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FilaPlazo"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "filas", "total" ],
+        "type" : "object"
+      },
       "Perfil" : {
         "properties" : {
           "apellidos" : {
@@ -527,7 +1527,7 @@
           },
           "permisos" : {
             "items" : {
-              "enum" : [ "CONTACTOS_VER", "CONTACTOS_EDITAR", "CONTACTOS_BORRAR", "EXPEDIENTES_VER", "EXPEDIENTES_EDITAR", "EXPEDIENTES_REVISAR", "EXPEDIENTES_CERRAR", "EXPEDIENTES_BORRAR", "DOCUMENTOS_VER", "DOCUMENTOS_EDITAR", "DOCUMENTOS_BORRAR", "TAREAS_VER_TODAS", "TAREAS_ASIGNAR", "PLAZOS_VER", "AGENDA_VER", "AGENDA_EDITAR", "FACTURACION_VER", "FACTURACION_EMITIR", "FACTURACION_RECTIFICAR", "HONORARIOS_GESTIONAR", "COLABORADORES_VER", "COLABORADORES_GESTIONAR", "COMUNICACIONES_ENVIAR", "DIFUSION_ENVIAR", "PLANTILLAS_GESTIONAR", "INFORMES_VER", "IMPORTACION_EJECUTAR", "JORNADA_GESTIONAR", "USUARIOS_GESTIONAR", "PERMISOS_GESTIONAR", "CONFIGURACION_GESTIONAR", "AUDITORIA_VER" ],
+              "enum" : [ "CONTACTOS_VER", "CONTACTOS_EDITAR", "CONTACTOS_BORRAR", "CONTACTOS_EXPORTAR", "EXPEDIENTES_VER", "EXPEDIENTES_EDITAR", "EXPEDIENTES_REVISAR", "EXPEDIENTES_CERRAR", "EXPEDIENTES_BORRAR", "DOCUMENTOS_VER", "DOCUMENTOS_EDITAR", "DOCUMENTOS_BORRAR", "TAREAS_VER_TODAS", "TAREAS_ASIGNAR", "PLAZOS_VER", "AGENDA_VER", "AGENDA_EDITAR", "FACTURACION_VER", "FACTURACION_EMITIR", "FACTURACION_RECTIFICAR", "HONORARIOS_GESTIONAR", "COLABORADORES_VER", "COLABORADORES_GESTIONAR", "COMUNICACIONES_ENVIAR", "DIFUSION_ENVIAR", "PLANTILLAS_GESTIONAR", "INFORMES_VER", "IMPORTACION_EJECUTAR", "JORNADA_GESTIONAR", "USUARIOS_GESTIONAR", "PERMISOS_GESTIONAR", "CONFIGURACION_GESTIONAR", "AUDITORIA_VER" ],
               "type" : "string"
             },
             "type" : "array",
@@ -556,7 +1556,7 @@
           },
           "permisos" : {
             "items" : {
-              "enum" : [ "CONTACTOS_VER", "CONTACTOS_EDITAR", "CONTACTOS_BORRAR", "EXPEDIENTES_VER", "EXPEDIENTES_EDITAR", "EXPEDIENTES_REVISAR", "EXPEDIENTES_CERRAR", "EXPEDIENTES_BORRAR", "DOCUMENTOS_VER", "DOCUMENTOS_EDITAR", "DOCUMENTOS_BORRAR", "TAREAS_VER_TODAS", "TAREAS_ASIGNAR", "PLAZOS_VER", "AGENDA_VER", "AGENDA_EDITAR", "FACTURACION_VER", "FACTURACION_EMITIR", "FACTURACION_RECTIFICAR", "HONORARIOS_GESTIONAR", "COLABORADORES_VER", "COLABORADORES_GESTIONAR", "COMUNICACIONES_ENVIAR", "DIFUSION_ENVIAR", "PLANTILLAS_GESTIONAR", "INFORMES_VER", "IMPORTACION_EJECUTAR", "JORNADA_GESTIONAR", "USUARIOS_GESTIONAR", "PERMISOS_GESTIONAR", "CONFIGURACION_GESTIONAR", "AUDITORIA_VER" ],
+              "enum" : [ "CONTACTOS_VER", "CONTACTOS_EDITAR", "CONTACTOS_BORRAR", "CONTACTOS_EXPORTAR", "EXPEDIENTES_VER", "EXPEDIENTES_EDITAR", "EXPEDIENTES_REVISAR", "EXPEDIENTES_CERRAR", "EXPEDIENTES_BORRAR", "DOCUMENTOS_VER", "DOCUMENTOS_EDITAR", "DOCUMENTOS_BORRAR", "TAREAS_VER_TODAS", "TAREAS_ASIGNAR", "PLAZOS_VER", "AGENDA_VER", "AGENDA_EDITAR", "FACTURACION_VER", "FACTURACION_EMITIR", "FACTURACION_RECTIFICAR", "HONORARIOS_GESTIONAR", "COLABORADORES_VER", "COLABORADORES_GESTIONAR", "COMUNICACIONES_ENVIAR", "DIFUSION_ENVIAR", "PLANTILLAS_GESTIONAR", "INFORMES_VER", "IMPORTACION_EJECUTAR", "JORNADA_GESTIONAR", "USUARIOS_GESTIONAR", "PERMISOS_GESTIONAR", "CONFIGURACION_GESTIONAR", "AUDITORIA_VER" ],
               "type" : "string"
             },
             "type" : "array",
@@ -574,7 +1574,7 @@
         "properties" : {
           "permisos" : {
             "items" : {
-              "enum" : [ "CONTACTOS_VER", "CONTACTOS_EDITAR", "CONTACTOS_BORRAR", "EXPEDIENTES_VER", "EXPEDIENTES_EDITAR", "EXPEDIENTES_REVISAR", "EXPEDIENTES_CERRAR", "EXPEDIENTES_BORRAR", "DOCUMENTOS_VER", "DOCUMENTOS_EDITAR", "DOCUMENTOS_BORRAR", "TAREAS_VER_TODAS", "TAREAS_ASIGNAR", "PLAZOS_VER", "AGENDA_VER", "AGENDA_EDITAR", "FACTURACION_VER", "FACTURACION_EMITIR", "FACTURACION_RECTIFICAR", "HONORARIOS_GESTIONAR", "COLABORADORES_VER", "COLABORADORES_GESTIONAR", "COMUNICACIONES_ENVIAR", "DIFUSION_ENVIAR", "PLANTILLAS_GESTIONAR", "INFORMES_VER", "IMPORTACION_EJECUTAR", "JORNADA_GESTIONAR", "USUARIOS_GESTIONAR", "PERMISOS_GESTIONAR", "CONFIGURACION_GESTIONAR", "AUDITORIA_VER" ],
+              "enum" : [ "CONTACTOS_VER", "CONTACTOS_EDITAR", "CONTACTOS_BORRAR", "CONTACTOS_EXPORTAR", "EXPEDIENTES_VER", "EXPEDIENTES_EDITAR", "EXPEDIENTES_REVISAR", "EXPEDIENTES_CERRAR", "EXPEDIENTES_BORRAR", "DOCUMENTOS_VER", "DOCUMENTOS_EDITAR", "DOCUMENTOS_BORRAR", "TAREAS_VER_TODAS", "TAREAS_ASIGNAR", "PLAZOS_VER", "AGENDA_VER", "AGENDA_EDITAR", "FACTURACION_VER", "FACTURACION_EMITIR", "FACTURACION_RECTIFICAR", "HONORARIOS_GESTIONAR", "COLABORADORES_VER", "COLABORADORES_GESTIONAR", "COMUNICACIONES_ENVIAR", "DIFUSION_ENVIAR", "PLANTILLAS_GESTIONAR", "INFORMES_VER", "IMPORTACION_EJECUTAR", "JORNADA_GESTIONAR", "USUARIOS_GESTIONAR", "PERMISOS_GESTIONAR", "CONFIGURACION_GESTIONAR", "AUDITORIA_VER" ],
               "type" : "string"
             },
             "type" : "array",
@@ -582,6 +1582,237 @@
           }
         },
         "required" : [ "permisos" ],
+        "type" : "object"
+      },
+      "PlazoVista" : {
+        "properties" : {
+          "apertura" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "aviso" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "calendarioConfirmado" : {
+            "type" : "boolean"
+          },
+          "claveRegla" : {
+            "type" : "string"
+          },
+          "dias" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "estado" : {
+            "type" : "string"
+          },
+          "estadoEtiqueta" : {
+            "type" : "string"
+          },
+          "fundamento" : {
+            "type" : "string"
+          },
+          "limite" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "limiteSinProrroga" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "presentadaEl" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "siguienteHito" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "vencimiento" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "apertura", "aviso", "calendarioConfirmado", "claveRegla", "dias", "estado", "estadoEtiqueta", "fundamento", "limite", "limiteSinProrroga", "presentadaEl", "siguienteHito", "vencimiento" ],
+        "type" : "object"
+      },
+      "PresentacionDto" : {
+        "properties" : {
+          "fecha" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fecha" ],
+        "type" : "object"
+      },
+      "ReglaNacionalidadEntrada" : {
+        "properties" : {
+          "aviso" : {
+            "$ref" : "#/components/schemas/DuracionEntrada"
+          },
+          "fundamento" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "requisito" : {
+            "$ref" : "#/components/schemas/DuracionEntrada"
+          }
+        },
+        "required" : [ "aviso", "requisito" ],
+        "type" : "object"
+      },
+      "ReglaNacionalidadVista" : {
+        "properties" : {
+          "aviso" : {
+            "$ref" : "#/components/schemas/Duracion"
+          },
+          "etiqueta" : {
+            "type" : "string"
+          },
+          "fundamento" : {
+            "type" : "string"
+          },
+          "heredada" : {
+            "type" : "string"
+          },
+          "modificada" : {
+            "type" : "boolean"
+          },
+          "requisito" : {
+            "$ref" : "#/components/schemas/Duracion"
+          },
+          "supuesto" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "aviso", "etiqueta", "fundamento", "heredada", "modificada", "requisito", "supuesto" ],
+        "type" : "object"
+      },
+      "ReglaRenovacionEntrada" : {
+        "properties" : {
+          "apertura" : {
+            "$ref" : "#/components/schemas/DuracionEntrada"
+          },
+          "aviso" : {
+            "$ref" : "#/components/schemas/DuracionEntrada"
+          },
+          "fundamento" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "posterior" : {
+            "$ref" : "#/components/schemas/DuracionEntrada"
+          }
+        },
+        "required" : [ "aviso" ],
+        "type" : "object"
+      },
+      "ReglaRenovacionVista" : {
+        "properties" : {
+          "apertura" : {
+            "$ref" : "#/components/schemas/Duracion"
+          },
+          "aviso" : {
+            "$ref" : "#/components/schemas/Duracion"
+          },
+          "etiqueta" : {
+            "type" : "string"
+          },
+          "fundamento" : {
+            "type" : "string"
+          },
+          "heredada" : {
+            "type" : "string"
+          },
+          "modificada" : {
+            "type" : "boolean"
+          },
+          "posterior" : {
+            "$ref" : "#/components/schemas/Duracion"
+          },
+          "regimen" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "apertura", "aviso", "etiqueta", "fundamento", "heredada", "modificada", "posterior", "regimen" ],
+        "type" : "object"
+      },
+      "ReglasVista" : {
+        "properties" : {
+          "nacionalidad" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReglaNacionalidadVista"
+            },
+            "type" : "array"
+          },
+          "puedeEditar" : {
+            "type" : "boolean"
+          },
+          "renovacion" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReglaRenovacionVista"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "nacionalidad", "puedeEditar", "renovacion" ],
+        "type" : "object"
+      },
+      "ResidenciaVista" : {
+        "properties" : {
+          "actual" : {
+            "$ref" : "#/components/schemas/TarjetaVista"
+          },
+          "apellido2" : {
+            "type" : "string"
+          },
+          "contactoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fechaResidenciaInicial" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "historico" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TarjetaVista"
+            },
+            "type" : "array"
+          },
+          "nacionalidad" : {
+            "$ref" : "#/components/schemas/PlazoVista"
+          },
+          "personaJuridica" : {
+            "type" : "boolean"
+          },
+          "puedeEditar" : {
+            "type" : "boolean"
+          },
+          "regimen" : {
+            "type" : "string"
+          },
+          "renovacion" : {
+            "$ref" : "#/components/schemas/PlazoVista"
+          },
+          "residente" : {
+            "type" : "boolean"
+          },
+          "segundoApellidoNacionalidad" : {
+            "type" : "string"
+          },
+          "siguienteTipo" : {
+            "type" : "string"
+          },
+          "supuestoNacionalidad" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "actual", "apellido2", "contactoId", "fechaResidenciaInicial", "historico", "nacionalidad", "personaJuridica", "puedeEditar", "regimen", "renovacion", "residente", "segundoApellidoNacionalidad", "siguienteTipo", "supuestoNacionalidad" ],
         "type" : "object"
       },
       "ResumenCatalogo" : {
@@ -600,7 +1831,7 @@
             "type" : "string"
           },
           "tipo" : {
-            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
+            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "TIPO_RESIDENCIA", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
             "type" : "string"
           },
           "valores" : {
@@ -609,6 +1840,85 @@
           }
         },
         "required" : [ "activos", "descripcion", "grupo", "nombre", "tipo", "valores" ],
+        "type" : "object"
+      },
+      "ResumenPlazos" : {
+        "properties" : {
+          "nacionalidadesAvisar" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "nacionalidadesPuedenSolicitarla" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "renovacionesAvisar" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "renovacionesCaducadas" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "renovacionesEnPlazo" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "nacionalidadesAvisar", "nacionalidadesPuedenSolicitarla", "renovacionesAvisar", "renovacionesCaducadas", "renovacionesEnPlazo" ],
+        "type" : "object"
+      },
+      "TarjetaVista" : {
+        "properties" : {
+          "fechaCaducidad" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fechaConcesion" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "presentadaEl" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "fechaCaducidad", "fechaConcesion", "id", "presentadaEl", "tipo" ],
+        "type" : "object"
+      },
+      "Telefono" : {
+        "properties" : {
+          "numero" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "observaciones" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "numero" ],
+        "type" : "object"
+      },
+      "TelefonoDto" : {
+        "properties" : {
+          "numero" : {
+            "type" : "string"
+          },
+          "observaciones" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "numero", "observaciones" ],
         "type" : "object"
       },
       "TokenAccesoRespuesta" : {
@@ -711,6 +2021,61 @@
           }
         },
         "required" : [ "activo", "codigo", "etiqueta", "id", "orden", "sistema" ],
+        "type" : "object"
+      },
+      "VinculoVista" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "contactoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "creadoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "detalle" : {
+            "type" : "string"
+          },
+          "esPrincipal" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nombreCompleto" : {
+            "type" : "string"
+          },
+          "parentesco" : {
+            "type" : "string"
+          },
+          "tipoCliente" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigo", "contactoId", "creadoEn", "detalle", "esPrincipal", "id", "nombreCompleto", "parentesco", "tipoCliente" ],
+        "type" : "object"
+      },
+      "VistaRespuesta" : {
+        "properties" : {
+          "configuracion" : {
+            "$ref" : "#/components/schemas/ConfiguracionVista"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "predeterminada" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "configuracion", "id", "nombre", "predeterminada" ],
         "type" : "object"
       }
     },
@@ -1015,6 +2380,168 @@
         "tags" : [ "Calendario" ]
       }
     },
+    "/api/campos-personalizados/{entidad}" : {
+      "get" : {
+        "operationId" : "listarCamposPersonalizados",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "entidad",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CONTACTO" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "incluirInactivos",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CampoVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Campos de una ficha (solo activos salvo que se pida lo contrario)",
+        "tags" : [ "CamposPersonalizados" ]
+      },
+      "post" : {
+        "operationId" : "crearCampoPersonalizado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "entidad",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CONTACTO" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevoCampo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampoVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Crear un campo",
+        "tags" : [ "CamposPersonalizados" ]
+      }
+    },
+    "/api/campos-personalizados/{entidad}/orden" : {
+      "put" : {
+        "operationId" : "reordenarCamposPersonalizados",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "entidad",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CONTACTO" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevoOrdenCampos"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CampoVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reordenar los campos de una ficha",
+        "tags" : [ "CamposPersonalizados" ]
+      }
+    },
+    "/api/campos-personalizados/{entidad}/{id}" : {
+      "put" : {
+        "operationId" : "modificarCampoPersonalizado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "entidad",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CONTACTO" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CambioCampo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampoVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Renombrar, cambiar las opciones o activar/desactivar un campo (el tipo no cambia)",
+        "tags" : [ "CamposPersonalizados" ]
+      }
+    },
     "/api/catalogos" : {
       "get" : {
         "operationId" : "listarCatalogos",
@@ -1045,7 +2572,7 @@
           "name" : "tipo",
           "required" : true,
           "schema" : {
-            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
+            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "TIPO_RESIDENCIA", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
             "type" : "string"
           }
         } ],
@@ -1086,7 +2613,7 @@
           "name" : "tipo",
           "required" : true,
           "schema" : {
-            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
+            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "TIPO_RESIDENCIA", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
             "type" : "string"
           }
         }, {
@@ -1123,7 +2650,7 @@
           "name" : "tipo",
           "required" : true,
           "schema" : {
-            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
+            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "TIPO_RESIDENCIA", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
             "type" : "string"
           }
         } ],
@@ -1161,7 +2688,7 @@
           "name" : "tipo",
           "required" : true,
           "schema" : {
-            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
+            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "TIPO_RESIDENCIA", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
             "type" : "string"
           }
         }, {
@@ -1188,7 +2715,7 @@
           "name" : "tipo",
           "required" : true,
           "schema" : {
-            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
+            "enum" : [ "TIPO_PERSONA", "GENERO", "TIPO_CLIENTE", "TIPO_DOCUMENTO_IDENTIDAD", "REGIMEN", "TIPO_RESIDENCIA", "NACIONALIDAD", "ESTADO_CIVIL", "PARENTESCO", "TIPO_DIRECCION", "SUPUESTO_NACIONALIDAD", "TIPO_EXPEDIENTE", "TIPO_TRAMITE", "TIPO_PROCEDIMIENTO", "ROL_EXPEDIENTE", "TIPO_SEGUIMIENTO", "TIPO_REQUERIMIENTO", "TIPO_RECURSO", "TIPO_TAREA" ],
             "type" : "string"
           }
         }, {
@@ -1224,6 +2751,1190 @@
         },
         "summary" : "Renombrar o activar/desactivar un valor",
         "tags" : [ "Catalogos" ]
+      }
+    },
+    "/api/contactos" : {
+      "get" : {
+        "operationId" : "listarContactos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "busqueda",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tipoCliente",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "tipoPersona",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "nacionalidad",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "regimen",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "residente",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "procedencia",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "anioCaducidad",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "mesCaducidad",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "orden",
+          "required" : false,
+          "schema" : {
+            "default" : "NOMBRE",
+            "enum" : [ "NOMBRE", "CODIGO", "FECHA_ALTA", "NACIONALIDAD", "REGIMEN", "TIPO_CLIENTE", "CADUCIDAD" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "descendente",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "desde",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limite",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaContactos"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Un tramo del listado (el navegador pide más según se desplaza)",
+        "tags" : [ "Contactos" ]
+      },
+      "post" : {
+        "operationId" : "crearContacto",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosFicha"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichaContacto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Alta de un contacto",
+        "tags" : [ "Contactos" ]
+      }
+    },
+    "/api/contactos/colaboradores" : {
+      "get" : {
+        "operationId" : "listarColaboradoresContactos",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Colaborador"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Colaboradores externos que pueden figurar como procedencia del cliente",
+        "tags" : [ "Contactos" ]
+      }
+    },
+    "/api/contactos/exportacion" : {
+      "get" : {
+        "operationId" : "exportarContactos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "formato",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "EXCEL", "PDF" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "columna",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "busqueda",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tipoCliente",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "tipoPersona",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "nacionalidad",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "regimen",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "residente",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "procedencia",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "anioCaducidad",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "mesCaducidad",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "orden",
+          "required" : false,
+          "schema" : {
+            "default" : "NOMBRE",
+            "enum" : [ "NOMBRE", "CODIGO", "FECHA_ALTA", "NACIONALIDAD", "REGIMEN", "TIPO_CLIENTE", "CADUCIDAD" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "descendente",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Exportar el listado filtrado a Excel o PDF, con las columnas indicadas",
+        "tags" : [ "Contactos" ]
+      }
+    },
+    "/api/contactos/papelera" : {
+      "get" : {
+        "operationId" : "listarPapeleraContactos",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ContactoEnPapelera"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Contactos en la papelera",
+        "tags" : [ "Contactos" ]
+      }
+    },
+    "/api/contactos/{id}" : {
+      "delete" : {
+        "operationId" : "enviarContactoAPapelera",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Enviar a la papelera (se puede restaurar)",
+        "tags" : [ "Contactos" ]
+      },
+      "get" : {
+        "operationId" : "obtenerContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichaContacto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ficha de un contacto",
+        "tags" : [ "Contactos" ]
+      },
+      "put" : {
+        "operationId" : "modificarContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosFicha"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichaContacto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Guardar la ficha (con la versión que se cargó)",
+        "tags" : [ "Contactos" ]
+      }
+    },
+    "/api/contactos/{id}/consentimientos" : {
+      "get" : {
+        "operationId" : "listarConsentimientosContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConsentimientoVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Historial de consentimientos LOPD",
+        "tags" : [ "FichaContacto" ]
+      },
+      "post" : {
+        "operationId" : "registrarConsentimientoContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tipo",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "TRATAMIENTO_DATOS", "COMUNICACIONES_COMERCIALES" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "otorgado",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fecha",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "documento" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConsentimientoVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Registrar que el cliente otorga o retira un consentimiento (con el impreso firmado, opcional)",
+        "tags" : [ "FichaContacto" ]
+      }
+    },
+    "/api/contactos/{id}/consentimientos/{consentimiento}/documento" : {
+      "get" : {
+        "operationId" : "descargarDocumentoConsentimiento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "consentimiento",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              },
+              "image/jpeg" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              },
+              "image/webp" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Impreso LOPD firmado",
+        "tags" : [ "FichaContacto" ]
+      }
+    },
+    "/api/contactos/{id}/definitivo" : {
+      "delete" : {
+        "operationId" : "eliminarContactoDefinitivamente",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Eliminar para siempre un contacto de la papelera (solo el titular)",
+        "tags" : [ "Contactos" ]
+      }
+    },
+    "/api/contactos/{id}/documento-identidad/{cara}" : {
+      "delete" : {
+        "operationId" : "eliminarDocumentoIdentidad",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "cara",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "ANVERSO", "REVERSO" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Quitar una cara del documento de identidad",
+        "tags" : [ "FichaContacto" ]
+      },
+      "get" : {
+        "operationId" : "descargarDocumentoIdentidad",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "cara",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "ANVERSO", "REVERSO" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              },
+              "image/jpeg" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              },
+              "image/webp" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ver una cara del documento de identidad",
+        "tags" : [ "FichaContacto" ]
+      },
+      "put" : {
+        "operationId" : "subirDocumentoIdentidad",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "cara",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "ANVERSO", "REVERSO" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "archivo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "archivo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchivoVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Subir el anverso o el reverso de la tarjeta o del pasaporte (JPG, PNG, WebP o PDF)",
+        "tags" : [ "FichaContacto" ]
+      }
+    },
+    "/api/contactos/{id}/nacionalidad" : {
+      "put" : {
+        "operationId" : "guardarNacionalidad",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NacionalidadDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResidenciaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Supuesto de nacionalidad y segundo apellido",
+        "tags" : [ "Residencia y nacionalidad" ]
+      }
+    },
+    "/api/contactos/{id}/notas" : {
+      "get" : {
+        "operationId" : "listarNotasContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NotaVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Notas, de la más reciente a la más antigua",
+        "tags" : [ "FichaContacto" ]
+      },
+      "post" : {
+        "operationId" : "anadirNotaContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevaNota"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NotaVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Añadir una nota (fecha y autor automáticos)",
+        "tags" : [ "FichaContacto" ]
+      }
+    },
+    "/api/contactos/{id}/notas/{nota}" : {
+      "delete" : {
+        "operationId" : "eliminarNotaContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "nota",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Borrar una nota propia (el titular, cualquiera)",
+        "tags" : [ "FichaContacto" ]
+      }
+    },
+    "/api/contactos/{id}/residencia" : {
+      "get" : {
+        "operationId" : "obtenerResidencia",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResidenciaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Residencia, nacionalidad y sus plazos calculados",
+        "tags" : [ "Residencia y nacionalidad" ]
+      },
+      "put" : {
+        "operationId" : "guardarResidencia",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EntradaResidenciaDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResidenciaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Guarda la tarjeta vigente, la siguiente residencia y el inicio de la residencia legal",
+        "tags" : [ "Residencia y nacionalidad" ]
+      }
+    },
+    "/api/contactos/{id}/residencia/presentacion" : {
+      "delete" : {
+        "operationId" : "anularRenovacionPresentada",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResidenciaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Quita la marca de renovación presentada",
+        "tags" : [ "Residencia y nacionalidad" ]
+      },
+      "put" : {
+        "operationId" : "marcarRenovacionPresentada",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PresentacionDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResidenciaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Anota que la renovación ya se presentó",
+        "tags" : [ "Residencia y nacionalidad" ]
+      }
+    },
+    "/api/contactos/{id}/residencia/renovaciones" : {
+      "post" : {
+        "operationId" : "registrarRenovacionConcedida",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EntradaRenovacionDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResidenciaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Registra la nueva tarjeta concedida; la vigente pasa al histórico",
+        "tags" : [ "Residencia y nacionalidad" ]
+      }
+    },
+    "/api/contactos/{id}/restaurar" : {
+      "post" : {
+        "operationId" : "restaurarContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FichaContacto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sacar un contacto de la papelera",
+        "tags" : [ "Contactos" ]
+      }
+    },
+    "/api/contactos/{id}/vinculos" : {
+      "get" : {
+        "operationId" : "listarVinculosContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VinculoVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Familiares vinculados con su parentesco",
+        "tags" : [ "FichaContacto" ]
+      },
+      "post" : {
+        "operationId" : "vincularContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevoVinculo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VinculoVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Vincular un familiar (parentesco obligatorio)",
+        "tags" : [ "FichaContacto" ]
+      }
+    },
+    "/api/contactos/{id}/vinculos/{vinculo}" : {
+      "delete" : {
+        "operationId" : "desvincularContacto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "vinculo",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Deshacer un vínculo (los dos contactos se conservan)",
+        "tags" : [ "FichaContacto" ]
       }
     },
     "/api/cuenta/activar" : {
@@ -1426,6 +4137,288 @@
         },
         "summary" : "Crear el primer despacho y su administrador",
         "tags" : [ "Instalacion" ]
+      }
+    },
+    "/api/plazos" : {
+      "get" : {
+        "operationId" : "listarPlazos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "busqueda",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tipo",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "RENOVACION_RESIDENCIA", "NACIONALIDAD" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "estado",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "regla",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "anio",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "mes",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "orden",
+          "required" : false,
+          "schema" : {
+            "default" : "SIGUIENTE_HITO",
+            "enum" : [ "SIGUIENTE_HITO", "VENCIMIENTO", "AVISO", "LIMITE", "NOMBRE", "CODIGO" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "descendente",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "desde",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limite",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaPlazos"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Un tramo de plazos (renovaciones, nacionalidades o todos) con su estado de hoy",
+        "tags" : [ "Plazos" ]
+      }
+    },
+    "/api/plazos/reglas" : {
+      "get" : {
+        "operationId" : "obtenerReglasPlazos",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReglasVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reglas de renovación y de nacionalidad del despacho",
+        "tags" : [ "Plazos" ]
+      }
+    },
+    "/api/plazos/reglas/nacionalidad/{supuesto}" : {
+      "delete" : {
+        "operationId" : "restablecerReglaNacionalidad",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "supuesto",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReglasVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Vuelve a los valores de la norma",
+        "tags" : [ "Plazos" ]
+      },
+      "put" : {
+        "operationId" : "guardarReglaNacionalidad",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "supuesto",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReglaNacionalidadEntrada"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReglasVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia la regla de un supuesto y recalcula los plazos del despacho",
+        "tags" : [ "Plazos" ]
+      }
+    },
+    "/api/plazos/reglas/renovacion/{regimen}" : {
+      "delete" : {
+        "operationId" : "restablecerReglaRenovacion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "regimen",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReglasVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Vuelve a los valores de la norma",
+        "tags" : [ "Plazos" ]
+      },
+      "put" : {
+        "operationId" : "guardarReglaRenovacion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "regimen",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReglaRenovacionEntrada"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReglasVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cambia la regla de un régimen y recalcula los plazos del despacho",
+        "tags" : [ "Plazos" ]
+      }
+    },
+    "/api/plazos/resumen" : {
+      "get" : {
+        "operationId" : "obtenerResumenPlazos",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResumenPlazos"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Recuentos para la pantalla de inicio",
+        "tags" : [ "Plazos" ]
       }
     },
     "/api/roles" : {
@@ -1660,6 +4653,146 @@
         "tags" : [ "Usuarios" ]
       }
     },
+    "/api/vistas/{lista}" : {
+      "get" : {
+        "operationId" : "listarVistas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lista",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "USUARIOS", "CONTACTOS", "RENOVACIONES", "NACIONALIDADES", "PLAZOS" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VistaRespuesta"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mis vistas guardadas de un listado",
+        "tags" : [ "Vistas" ]
+      },
+      "post" : {
+        "operationId" : "crearVista",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lista",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "USUARIOS", "CONTACTOS", "RENOVACIONES", "NACIONALIDADES", "PLAZOS" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosVista"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VistaRespuesta"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Guardar la vista actual con un nombre",
+        "tags" : [ "Vistas" ]
+      }
+    },
+    "/api/vistas/{lista}/{id}" : {
+      "delete" : {
+        "operationId" : "eliminarVista",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lista",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "USUARIOS", "CONTACTOS", "RENOVACIONES", "NACIONALIDADES", "PLAZOS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Eliminar una vista guardada",
+        "tags" : [ "Vistas" ]
+      },
+      "put" : {
+        "operationId" : "modificarVista",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lista",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "USUARIOS", "CONTACTOS", "RENOVACIONES", "NACIONALIDADES", "PLAZOS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosVista"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VistaRespuesta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Actualizar una vista guardada",
+        "tags" : [ "Vistas" ]
+      }
+    },
     "/api/yo" : {
       "get" : {
         "operationId" : "obtenerPerfil",
@@ -1690,20 +4823,11 @@
     "description" : "Auditoría: registro de actividad del despacho",
     "name" : "Auditoria"
   }, {
-    "description" : "Calendario laboral: días inhábiles para el cómputo de plazos",
-    "name" : "Calendario"
-  }, {
-    "description" : "Usuario de la sesión actual",
-    "name" : "Perfil"
+    "description" : "Tarjeta vigente, histórico, renovaciones y nacionalidad",
+    "name" : "Residencia y nacionalidad"
   }, {
     "description" : "Instalación: primera puesta en marcha de GEEX",
     "name" : "Instalacion"
-  }, {
-    "description" : "Listas desplegables parametrizables",
-    "name" : "Catalogos"
-  }, {
-    "description" : "Activación de cuenta y contraseña",
-    "name" : "Cuenta"
   }, {
     "description" : "Datos generales del despacho",
     "name" : "Despacho"
@@ -1711,7 +4835,34 @@
     "description" : "Roles y permisos",
     "name" : "Roles"
   }, {
+    "description" : "Campos propios del despacho en sus fichas",
+    "name" : "CamposPersonalizados"
+  }, {
+    "description" : "Calendario laboral: días inhábiles para el cómputo de plazos",
+    "name" : "Calendario"
+  }, {
+    "description" : "Fichas de contacto, listado, exportación y papelera",
+    "name" : "Contactos"
+  }, {
+    "description" : "Usuario de la sesión actual",
+    "name" : "Perfil"
+  }, {
+    "description" : "Notas, contactos vinculados, LOPD y documento de identidad",
+    "name" : "FichaContacto"
+  }, {
+    "description" : "Listas desplegables parametrizables",
+    "name" : "Catalogos"
+  }, {
+    "description" : "Activación de cuenta y contraseña",
+    "name" : "Cuenta"
+  }, {
+    "description" : "Vistas personales de los listados (columnas, filtros y orden)",
+    "name" : "Vistas"
+  }, {
     "description" : "Personal del despacho",
     "name" : "Usuarios"
+  }, {
+    "description" : "Renovaciones, nacionalidades, plazos y sus reglas",
+    "name" : "Plazos"
   } ]
 }

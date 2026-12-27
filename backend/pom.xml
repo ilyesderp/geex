@@ -21,6 +21,18 @@
 		<bouncycastle.version>1.86</bouncycastle.version>
 		<bucket4j.version>8.21.0</bucket4j.version>
 		<jacoco.version>0.8.15</jacoco.version>
+		<aws-sdk.version>2.55.0</aws-sdk.version>
+		<poi.version>5.5.1</poi.version>
+		<openpdf.version>3.0.5</openpdf.version>
+		<!--
+			Parches de seguridad sobre las versiones de Spring Boot 4.1.1 (detectados por Trivy, oct. 2026),
+			dentro de la misma versión menor. Quitar cuando Spring Boot publique una versión que ya los incluya.
+			Tomcat 11.0.24: CVE-2026-65182, CVE-2026-65905, CVE-2026-68525 (críticas).
+			Jackson 3.1.5 / 2.21.5: CVE-2026-68497, CVE-2026-89407, CVE-2026-89425, CVE-2026-91776, CVE-2026-91777.
+		-->
+		<tomcat.version>11.0.26</tomcat.version>
+		<jackson-bom.version>3.1.7</jackson-bom.version>
+		<jackson-2-bom.version>2.21.7</jackson-2-bom.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -91,6 +103,38 @@
 			<groupId>org.bouncycastle</groupId>
 			<artifactId>bcprov-jdk18on</artifactId>
 			<version>${bouncycastle.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Almacén de archivos compatible con S3 (SeaweedFS en local, Amazon S3 en AWS) -->
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<exclusions>
+				<!-- Cliente HTTP ligero del JDK en lugar de Netty y Apache HttpClient -->
+				<exclusion>
+					<groupId>software.amazon.awssdk</groupId>
+					<artifactId>netty-nio-client</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>software.amazon.awssdk</groupId>
+					<artifactId>apache-client</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>url-connection-client</artifactId>
+		</dependency>
+		<dependency>
+			<!-- Exportación de listados a Excel (Apache-2.0) -->
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+			<version>${poi.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Exportación de listados a PDF (LGPL-2.1 / MPL-2.0) -->
+			<groupId>com.github.librepdf</groupId>
+			<artifactId>openpdf</artifactId>
+			<version>${openpdf.version}</version>
 		</dependency>
 
 		<dependency>
@@ -192,6 +236,13 @@
 				<groupId>org.springframework.modulith</groupId>
 				<artifactId>spring-modulith-bom</artifactId>
 				<version>${spring-modulith.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>software.amazon.awssdk</groupId>
+				<artifactId>bom</artifactId>
+				<version>${aws-sdk.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>

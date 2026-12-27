@@ -23,6 +23,26 @@ services:
       timeout: 5s
       retries: 20
 
+  # Almacén privado de archivos compatible con S3 (documentos de identidad, escaneos…). Solo lo usa el
+  # backend; el navegador nunca accede a él directamente. Sin las claves rechaza cualquier petición.
+  almacen:
+    image: chrislusf/seaweedfs:4.48
+    restart: unless-stopped
+    command: ["mini", "-dir=/data", "-master.telemetry=false", "-admin.ui=false", "-webdav=false",
+              "-s3.encryptVolumeData"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${GEEX_S3_ACCESS_KEY:?Ejecuta scripts/setup para añadir las claves del almacén al .env}
+      AWS_SECRET_ACCESS_KEY: ${GEEX_S3_SECRET_KEY:?Ejecuta scripts/setup para añadir las claves del almacén al .env}
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - almacen-datos:/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8333"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
   # Captura todos los correos que envía la aplicación: http://localhost:8025
   mailpit:
     image: axllent/mailpit:v1.31.6
@@ -33,3 +53,4 @@ services:
 
 volumes:
   postgres-datos:
+  almacen-datos:

@@ -1,10 +1,12 @@
 package es.geex.soporte;
 
 import es.geex.GeexBackendApplication;
+import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.sql.Connection;
@@ -12,6 +14,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,6 +25,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
@@ -53,8 +58,23 @@ public abstract class PruebaIntegracion {
                     MountableFile.forHostPath(Path.of("../infra/docker/postgres/initdb/01-crear-rol-aplicacion.sh"), 0755),
                     "/docker-entrypoint-initdb.d/01-crear-rol-aplicacion.sh");
 
+    private static final String CLAVE_ALMACEN = "PRUEBAS" + aleatorio(9).replaceAll("[^A-Za-z0-9]", "X");
+    private static final String SECRETO_ALMACEN = aleatorio(30);
+
+    /** Almacén de archivos S3 (la misma imagen de SeaweedFS que en docker compose). */
+    protected static final GenericContainer<?> ALMACEN = new GenericContainer<>(
+            DockerImageName.parse("chrislusf/seaweedfs:4.48"))
+            .withCommand("mini", "-dir=/data", "-master.telemetry=false", "-admin.ui=false", "-webdav=false")
+            .withEnv("AWS_ACCESS_KEY_ID", CLAVE_ALMACEN)
+            .withEnv("AWS_SECRET_ACCESS_KEY", SECRETO_ALMACEN)
+            .withExposedPorts(8333)
+            // Con claves configuradas, una petición anónima recibe 403: el servicio S3 ya responde
+            .waitingFor(Wait.forHttp("/").forPort(8333).forStatusCode(403)
+                    .withStartupTimeout(Duration.ofSeconds(90)));
+
     static {
         POSTGRES.start();
+        ALMACEN.start();
     }
 
     @DynamicPropertySource
@@ -65,6 +85,9 @@ public abstract class PruebaIntegracion {
         registro.add("spring.flyway.user", POSTGRES::getUsername);
         registro.add("spring.flyway.password", POSTGRES::getPassword);
         registro.add("geex.seguridad.jwt-secreto", () -> aleatorio(48));
+        registro.add("geex.almacen.endpoint", () -> "http://" + ALMACEN.getHost() + ":" + ALMACEN.getMappedPort(8333));
+        registro.add("geex.almacen.clave-acceso", () -> CLAVE_ALMACEN);
+        registro.add("geex.almacen.clave-secreta", () -> SECRETO_ALMACEN);
     }
 
     @TestConfiguration(proxyBeanMethods = false)
@@ -97,8 +120,11 @@ public abstract class PruebaIntegracion {
         try (Connection c = conexionAdministrador(); var s = c.createStatement()) {
             s.execute("""
                     truncate registros_auditoria, event_publication, sesiones_refresco, tokens_un_uso, permisos_rol,
-                             valores_catalogo, membresias, usuarios cascade;
+                             valores_catalogo, campos_personalizados, vistas_guardadas, contacto_notas, contacto_vinculos,
+                             contacto_consentimientos, contacto_residencias, plazos, reglas_renovacion,
+                             reglas_nacionalidad, contactos, contadores, membresias, usuarios cascade;
                     delete from dias_inhabiles where ambito = 'LOCAL';
+                    delete from dias_inhabiles where descripcion like 'Prueba%';
                     delete from despachos;""");
         } catch (SQLException e) {
             throw new IllegalStateException(e);
@@ -142,6 +168,33 @@ public abstract class PruebaIntegracion {
             throw new AssertionError("No se pudo activar: " + activacion);
         }
         return iniciarSesion(new Credenciales(email, contrasena));
+    }
+
+    @Autowired
+    private es.geex.despacho.application.port.in.CrearDespachoUseCase crearDespacho;
+
+    /**
+     * Crea otro despacho (en Madrid), hace miembro titular de él al usuario de la sesión y devuelve una
+     * sesión en ese despacho: el mismo usuario, otro tenant.
+     */
+    protected Sesion sesionEnNuevoDespacho(Sesion sesion, String nombre) {
+        var despacho = es.geex.compartido.adapter.contexto.ContextoEjecucion.comoSistema(() -> crearDespacho.crear(
+                new es.geex.despacho.application.port.in.CrearDespachoUseCase.NuevoDespacho(nombre, "Madrid", "Madrid",
+                        es.geex.compartido.domain.ComunidadAutonoma.MADRID)));
+        try (Connection c = conexionAdministrador(); var s = c.prepareStatement("""
+                insert into membresias (id, usuario_id, despacho_id, rol, activa, creada_en)
+                values (gen_random_uuid(), ?, ?, 'TITULAR', true, now())""")) {
+            s.setObject(1, UUID.fromString(usuarioId(sesion)));
+            s.setObject(2, despacho.valor());
+            s.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+        var cambio = post("/api/auth/cambiar-despacho", sesion.token(), "{\"despachoId\":\"" + despacho + "\"}");
+        if (cambio.estado() != 200) {
+            throw new AssertionError("No se pudo cambiar de despacho: " + cambio);
+        }
+        return new Sesion(cambio.json().get("tokenAcceso").asString(), cambio.cookieRefresco());
     }
 
     protected String usuarioId(Sesion sesion) {
@@ -194,6 +247,46 @@ public abstract class PruebaIntegracion {
 
     protected Respuesta delete(String ruta, String token) {
         return enviar(peticion(ruta, token).DELETE());
+    }
+
+    /** Formulario multipart: campos de texto y, si {@code contenido} no es nulo, un archivo. */
+    protected Respuesta multipart(String metodo, String ruta, String token, Map<String, String> campos,
+                                  String campoArchivo, String nombreArchivo, byte[] contenido) {
+        String limite = "geex" + UUID.randomUUID();
+        String salto = "\r\n";
+        var cuerpo = new ByteArrayOutputStream();
+        for (var campo : campos.entrySet()) {
+            cuerpo.writeBytes(("--" + limite + salto + "Content-Disposition: form-data; name=\"" + campo.getKey() + "\""
+                    + salto + salto + campo.getValue() + salto).getBytes(StandardCharsets.UTF_8));
+        }
+        if (contenido != null) {
+            cuerpo.writeBytes(("--" + limite + salto + "Content-Disposition: form-data; name=\"" + campoArchivo
+                    + "\"; filename=\"" + nombreArchivo + "\"" + salto + "Content-Type: application/octet-stream"
+                    + salto + salto).getBytes(StandardCharsets.UTF_8));
+            cuerpo.writeBytes(contenido);
+            cuerpo.writeBytes(salto.getBytes(StandardCharsets.UTF_8));
+        }
+        cuerpo.writeBytes(("--" + limite + "--" + salto).getBytes(StandardCharsets.UTF_8));
+        return enviar(peticion(ruta, token).header("Content-Type", "multipart/form-data; boundary=" + limite)
+                .method(metodo, HttpRequest.BodyPublishers.ofByteArray(cuerpo.toByteArray())));
+    }
+
+    public record Binaria(int estado, byte[] cuerpo, java.net.http.HttpHeaders cabeceras) {
+    }
+
+    protected Binaria getBinario(String ruta, String token) {
+        return getBinario(ruta, token, "*/*");
+    }
+
+    /** Descarga pidiendo los tipos indicados (como el cliente generado, que envía los de la operación). */
+    protected Binaria getBinario(String ruta, String token, String aceptar) {
+        try {
+            HttpResponse<byte[]> r = http.send(peticion(ruta, token).header("Accept", aceptar).GET().build(),
+                    HttpResponse.BodyHandlers.ofByteArray());
+            return new Binaria(r.statusCode(), r.body(), r.headers());
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     protected Respuesta refrescar(String cookie) {

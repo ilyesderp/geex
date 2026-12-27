@@ -1,0 +1,104 @@
+<section class="geex-pagina">
+  <div class="geex-pagina__cabecera">
+    <div>
+      <h1>{{ textos().titulo }}</h1>
+      <p>{{ textos().descripcion }}</p>
+    </div>
+  </div>
+
+  <div class="geex-tarjeta">
+    @if (listo()) {
+      <geex-lista [listaId]="textos().lista" [titulo]="textos().titulo" placeholderBusqueda="Nombre, documento o código"
+                  textoVacio="No hay plazos que coincidan." [columnas]="columnas()" [filtros]="filtros()" [fuente]="fuente"
+                  [identificador]="idPlazo" [ordenInicial]="{ campo: 'dias', direccion: 'ASC' }"
+                  [alturaFila]="60" [alturaFilaMovil]="112">
+        <ng-template geexCelda="nombre" [geexCeldaDe]="tipo" let-p>
+          <a class="persona" [routerLink]="enlace(p)">
+            <strong>{{ p.nombre }}</strong>
+            <small>{{ p.documento || 'Sin documento' }}</small>
+          </a>
+        </ng-template>
+        <ng-template geexCelda="estado" [geexCeldaDe]="tipo" let-p>
+          <span class="geex-etiqueta" [class]="claseEstado(p.estado)">{{ p.estadoEtiqueta }}</span>
+        </ng-template>
+        <ng-template geexCelda="dias" [geexCeldaDe]="tipo" let-p>
+          <span class="dias" [class.dias--vencido]="p.dias !== null && p.dias < 0" [matTooltip]="paso(p)">
+            {{ dias(p.dias) || '—' }}
+          </span>
+        </ng-template>
+        <ng-template geexFilaMovil [geexFilaMovilDe]="tipo" let-p>
+          <a class="tarjeta" [routerLink]="enlace(p)">
+            <span class="tarjeta__nombre"><strong>{{ p.nombre }}</strong></span>
+            <span class="tarjeta__estado">
+              <span class="geex-etiqueta" [class]="claseEstado(p.estado)">{{ p.estadoEtiqueta }}</span>
+              @if (modo() === 'PLAZOS') {
+                <small>{{ p.tipo === 'NACIONALIDAD' ? 'Nacionalidad' : 'Renovación' }}</small>
+              }
+            </span>
+            <span class="tarjeta__linea">{{ paso(p) }}</span>
+            <span class="tarjeta__linea">
+              {{ p.tipo === 'NACIONALIDAD' ? 'Puede solicitarla desde' : 'Caduca el' }} {{ fecha(p.vencimiento) }}
+            </span>
+          </a>
+        </ng-template>
+        <ng-template geexAccionesFila [geexAccionesFilaDe]="tipo" let-p>
+          <button matIconButton type="button" [matMenuTriggerFor]="menu" [attr.aria-label]="'Acciones de ' + p.nombre">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu" xPosition="before">
+            <button mat-menu-item type="button" (click)="verFechas(p)"><mat-icon>event</mat-icon>Ver las fechas</button>
+            <a mat-menu-item [routerLink]="enlace(p)"><mat-icon>open_in_new</mat-icon>Abrir la ficha</a>
+          </mat-menu>
+        </ng-template>
+      </geex-lista>
+    }
+  </div>
+</section>
+
+<ng-template #detalle>
+  @if (seleccionada(); as p) {
+    <h2 mat-dialog-title>{{ p.nombre }}</h2>
+    <mat-dialog-content>
+      <p class="detalle__estado">
+        <span class="geex-etiqueta" [class]="claseEstado(p.estado)">{{ p.estadoEtiqueta }}</span>
+        {{ paso(p) }}
+      </p>
+      <dl class="detalle">
+        @if (p.tipo === 'NACIONALIDAD') {
+          <div><dt>Supuesto</dt><dd>{{ etiqueta('SUPUESTO_NACIONALIDAD', p.claveRegla) }}</dd></div>
+          <div><dt>Residencia legal desde</dt><dd>{{ fecha(p.fechaBase) }}</dd></div>
+          <div><dt>Avisar al cliente desde</dt><dd>{{ fecha(p.aviso) }}</dd></div>
+          <div><dt>Puede solicitarla desde</dt><dd>{{ fecha(p.vencimiento) }}</dd></div>
+        } @else {
+          <div><dt>Régimen</dt><dd>{{ etiqueta('REGIMEN', p.claveRegla) }}</dd></div>
+          <div><dt>Avisar al cliente desde</dt><dd>{{ fecha(p.aviso) }}</dd></div>
+          <div><dt>Se puede presentar desde</dt><dd>{{ p.apertura ? fecha(p.apertura) : 'Mientras esté vigente' }}</dd></div>
+          <div><dt>Caduca la tarjeta</dt><dd>{{ fecha(p.vencimiento) }}</dd></div>
+          <div>
+            <dt>Último día para presentarla</dt>
+            <dd>
+              {{ fecha(p.limite) }}
+              @if (p.limiteSinProrroga && p.limite !== p.limiteSinProrroga) {
+                <small class="detalle__nota">El {{ fecha(p.limiteSinProrroga) }} es inhábil: pasa al siguiente hábil.</small>
+              }
+            </dd>
+          </div>
+          @if (p.presentadaEl) {
+            <div><dt>Presentada el</dt><dd>{{ fecha(p.presentadaEl) }}</dd></div>
+          }
+        }
+      </dl>
+      @if (!p.calendarioConfirmado) {
+        <p class="geex-aviso geex-aviso--advertencia">
+          <mat-icon aria-hidden="true">event_busy</mat-icon>
+          <span>El calendario laboral de ese año aún no es oficial: la fecha puede cambiar al cargarlo.</span>
+        </p>
+      }
+      <p class="detalle__fundamento"><mat-icon aria-hidden="true">gavel</mat-icon> {{ p.fundamento }}</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <a matButton [routerLink]="enlace(p)" mat-dialog-close>Abrir la ficha</a>
+      <button matButton="filled" type="button" mat-dialog-close>Cerrar</button>
+    </mat-dialog-actions>
+  }
+</ng-template>

@@ -1,6 +1,7 @@
 package es.geex.calendario.application.service;
 
 import es.geex.calendario.application.port.in.CalendarioUseCase;
+import es.geex.calendario.application.port.in.ConsultaCalendario;
 import es.geex.calendario.application.port.in.InicializarCalendarioUseCase;
 import es.geex.calendario.application.port.out.ComunidadDespachoPort;
 import es.geex.calendario.application.port.out.DiaInhabilRepository;
@@ -18,9 +19,11 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.UUID;
 
-public class CalendarioService implements CalendarioUseCase, InicializarCalendarioUseCase {
+public class CalendarioService implements CalendarioUseCase, InicializarCalendarioUseCase, ConsultaCalendario {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -60,7 +63,7 @@ public class CalendarioService implements CalendarioUseCase, InicializarCalendar
         contexto.exigir(Permiso.CONFIGURACION_GESTIONAR);
         DiaInhabil dia = DiaInhabil.local(contexto.despachoId(), fecha, descripcion);
         guardarSinDuplicar(dia);
-        publicar("Añadido festivo local " + FECHA.format(fecha) + " (" + dia.descripcion() + ")", dia.id());
+        publicar("Añadido festivo local " + FECHA.format(fecha) + " (" + dia.descripcion() + ")", dia.id(), false);
         return aVista(dia, true);
     }
 
@@ -71,7 +74,7 @@ public class CalendarioService implements CalendarioUseCase, InicializarCalendar
                 .filter(d -> d.ambito() == AmbitoDia.LOCAL && contexto.despachoId().equals(d.despachoId()))
                 .orElseThrow(() -> new NoEncontradoException("FESTIVO_NO_ENCONTRADO", "Festivo no encontrado"));
         dias.eliminar(id);
-        publicar("Eliminado festivo local " + FECHA.format(dia.fecha()) + " (" + dia.descripcion() + ")", id);
+        publicar("Eliminado festivo local " + FECHA.format(dia.fecha()) + " (" + dia.descripcion() + ")", id, false);
     }
 
     @Override
@@ -82,7 +85,7 @@ public class CalendarioService implements CalendarioUseCase, InicializarCalendar
         guardarSinDuplicar(dia);
         publicar("Añadido festivo " + ambito.etiqueta().toLowerCase()
                 + (comunidad == null || ambito == AmbitoDia.NACIONAL ? "" : " de " + comunidad.nombre())
-                + " " + FECHA.format(fecha) + " (" + dia.descripcion() + ")", dia.id());
+                + " " + FECHA.format(fecha) + " (" + dia.descripcion() + ")", dia.id(), true);
         return aVista(dia, true);
     }
 
@@ -93,7 +96,7 @@ public class CalendarioService implements CalendarioUseCase, InicializarCalendar
                 .orElseThrow(() -> new NoEncontradoException("FESTIVO_NO_ENCONTRADO", "Festivo no encontrado"));
         dias.eliminar(id);
         publicar("Eliminado festivo " + dia.ambito().etiqueta().toLowerCase() + " " + FECHA.format(dia.fecha())
-                + " (" + dia.descripcion() + ")", id);
+                + " (" + dia.descripcion() + ")", id, true);
     }
 
     @Override
@@ -106,6 +109,18 @@ public class CalendarioService implements CalendarioUseCase, InicializarCalendar
         }
     }
 
+    @Override
+    public DiasInhabiles consultarDiasInhabiles(DespachoId despacho, LocalDate desde, LocalDate hasta) {
+        var lista = dias.listar(despacho, comunidades.comunidadDe(despacho), desde, hasta);
+        Set<LocalDate> festivos = lista.stream().map(DiaInhabil::fecha).collect(Collectors.toSet());
+        // Un año está confirmado cuando su calendario nacional ya se publicó en el BOE (no provisional)
+        Set<Integer> confirmados = lista.stream()
+                .filter(d -> d.ambito() == AmbitoDia.NACIONAL && !d.provisional())
+                .map(d -> d.fecha().getYear())
+                .collect(Collectors.toSet());
+        return new DiasInhabiles(festivos, confirmados);
+    }
+
     private void guardarSinDuplicar(DiaInhabil dia) {
         if (dias.existe(dia)) {
             throw new ReglaNegocioException("FESTIVO_DUPLICADO", "Ese día ya figura como inhábil");
@@ -113,9 +128,9 @@ public class CalendarioService implements CalendarioUseCase, InicializarCalendar
         dias.guardar(dia);
     }
 
-    private void publicar(String descripcion, UUID id) {
+    private void publicar(String descripcion, UUID id, boolean afectaATodos) {
         eventos.publicar(new CalendarioModificado(contexto.despachoId(), contexto.usuarioId(), descripcion,
-                id.toString(), reloj.instant()));
+                id.toString(), reloj.instant(), afectaATodos));
     }
 
     private static DiaInhabilVista aVista(DiaInhabil d, boolean editable) {

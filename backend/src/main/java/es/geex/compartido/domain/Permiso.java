@@ -10,6 +10,7 @@ public enum Permiso {
     CONTACTOS_VER("Contactos", "Ver contactos"),
     CONTACTOS_EDITAR("Contactos", "Crear y editar contactos"),
     CONTACTOS_BORRAR("Contactos", "Borrar contactos"),
+    CONTACTOS_EXPORTAR("Contactos", "Exportar listados de contactos a Excel o PDF"),
 
     // Expedientes
     EXPEDIENTES_VER("Expedientes", "Ver expedientes"),

@@ -1,0 +1,129 @@
+:host {
+  display: block;
+  padding-bottom: 88px;
+}
+
+.residencia {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.titulo {
+  font-size: 1.05rem;
+  margin: 0 0 12px;
+}
+
+.renovacion__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 4px;
+
+  .titulo {
+    margin: 0;
+  }
+}
+
+.renovacion__paso {
+  margin: 0 0 12px;
+  font-weight: 500;
+}
+
+.fechas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0 0 12px;
+}
+
+.fechas__fila {
+  min-width: 0;
+
+  dt {
+    font-size: 0.8rem;
+    color: var(--geex-texto-suave);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-weight: 500;
+  }
+}
+
+.fechas__nota {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--geex-texto-suave);
+}
+
+.nota-calendario {
+  margin: 0 0 12px;
+}
+
+.fundamento {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--geex-texto-suave);
+
+  mat-icon {
+    flex: none;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.renovacion__acciones {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+.sin-plazo {
+  margin: 12px 0 0;
+}
+
+.error-campo {
+  margin: -4px 0 0;
+  font-size: 0.8rem;
+  color: var(--mat-sys-error);
+}
+
+.historico {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.historico__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--geex-borde);
+  min-width: 0;
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+.dialogo__texto {
+  margin: 0 0 16px;
+}
+
+@media (max-width: 600px) {
+  .fechas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .renovacion__acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

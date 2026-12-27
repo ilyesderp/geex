@@ -1,0 +1,233 @@
+@if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+@if (vista(); as v) {
+  @if (v.personaJuridica) {
+    <section class="geex-tarjeta">
+      <p class="geex-texto-suave">Una persona jurídica no tiene tarjeta de residencia.</p>
+    </section>
+  } @else {
+    <div class="residencia">
+      @if (!v.residente) {
+        <div class="geex-aviso geex-aviso--advertencia" role="status">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>
+            No consta como residente en España. Para registrar su tarjeta, márcalo como residente en
+            <a routerLink="../general">Datos genéricos</a>.
+          </span>
+        </div>
+      }
+
+      @if (renovacion(); as r) {
+        <section class="geex-tarjeta renovacion" aria-labelledby="titulo-renovacion">
+          <div class="renovacion__cabecera">
+            <h2 id="titulo-renovacion" class="titulo">Renovación</h2>
+            <span class="geex-etiqueta" [class]="claseEstado(r.estado)">{{ r.estadoEtiqueta }}</span>
+          </div>
+          <p class="renovacion__paso">{{ paso(r) }}</p>
+
+          <dl class="fechas">
+            <div class="fechas__fila">
+              <dt>Avisar al cliente desde</dt>
+              <dd>{{ fecha(r.aviso) }}</dd>
+            </div>
+            <div class="fechas__fila">
+              <dt>Se puede presentar desde</dt>
+              <dd>{{ r.apertura ? fecha(r.apertura) : 'Mientras la tarjeta esté vigente' }}</dd>
+            </div>
+            <div class="fechas__fila">
+              <dt>Caduca la tarjeta</dt>
+              <dd>{{ fecha(r.vencimiento) }}</dd>
+            </div>
+            <div class="fechas__fila">
+              <dt>Último día para presentarla</dt>
+              <dd>
+                {{ fecha(r.limite) }}
+                @if (r.limite !== r.vencimiento) { <span class="geex-texto-suave">(con posible sanción)</span> }
+                @if (r.limiteSinProrroga && r.limite !== r.limiteSinProrroga) {
+                  <span class="fechas__nota">El {{ fecha(r.limiteSinProrroga) }} es inhábil: pasa al siguiente día hábil.</span>
+                }
+              </dd>
+            </div>
+          </dl>
+
+          @if (!r.calendarioConfirmado) {
+            <p class="geex-aviso geex-aviso--advertencia nota-calendario">
+              <mat-icon aria-hidden="true">event_busy</mat-icon>
+              <span>El calendario laboral de ese año aún no es oficial: si el último día resulta festivo, la fecha
+                se recalculará al cargarlo.</span>
+            </p>
+          }
+          <p class="fundamento"><mat-icon aria-hidden="true">gavel</mat-icon> {{ r.fundamento }}</p>
+
+          @if (puedeEditar()) {
+            <div class="geex-acciones renovacion__acciones">
+              @if (r.presentadaEl) {
+                <button matButton type="button" (click)="anularPresentada()"><mat-icon>undo</mat-icon> Anular presentación</button>
+              } @else {
+                <button matButton="outlined" type="button" (click)="abrirPresentada()">
+                  <mat-icon>send</mat-icon> Marcar como presentada
+                </button>
+              }
+              <button matButton="filled" type="button" (click)="abrirRenovacion()">
+                <mat-icon>verified</mat-icon> Registrar renovación concedida
+              </button>
+            </div>
+          }
+        </section>
+      }
+
+      <form class="geex-tarjeta" [formGroup]="formulario" (ngSubmit)="guardar()" aria-labelledby="titulo-tarjeta">
+        <h2 id="titulo-tarjeta" class="titulo">Tarjeta actual</h2>
+        <div class="geex-formulario geex-formulario--2col">
+          <mat-form-field class="geex-col-completa">
+            <mat-label>Tipo de residencia actual</mat-label>
+            <mat-select formControlName="tipo">
+              <mat-option value="">Sin indicar</mat-option>
+              @for (o of opciones(tarjeta()?.tipo); track o.codigo) {
+                <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Fecha de concesión</mat-label>
+            <input matInput [matDatepicker]="selectorConcesion" formControlName="fechaConcesion" [max]="hoy"
+                   placeholder="dd/mm/aaaa" />
+            <mat-datepicker-toggle matIconSuffix [for]="selectorConcesion" />
+            <mat-datepicker #selectorConcesion />
+            <mat-hint>Resolución favorable (inicial o renovación)</mat-hint>
+            <mat-error>Fecha no válida o posterior a hoy</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Caducidad de la tarjeta</mat-label>
+            <input matInput [matDatepicker]="selectorCaducidad" formControlName="fechaCaducidad" placeholder="dd/mm/aaaa" />
+            <mat-datepicker-toggle matIconSuffix [for]="selectorCaducidad" />
+            <mat-datepicker #selectorCaducidad />
+            <mat-hint>Con ella se calcula la renovación</mat-hint>
+            <mat-error>Fecha no válida</mat-error>
+          </mat-form-field>
+          @if (formulario.hasError('caducidadAnterior') && formulario.controls.fechaCaducidad.touched) {
+            <p class="geex-col-completa error-campo" role="alert">La tarjeta debe caducar después de su concesión.</p>
+          }
+          <mat-form-field class="geex-col-completa">
+            <mat-label>Siguiente tipo de residencia</mat-label>
+            <mat-select formControlName="siguienteTipo">
+              <mat-option value="">Sin indicar</mat-option>
+              @for (o of opciones(v.siguienteTipo); track o.codigo) {
+                <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>La que le corresponde en la próxima renovación</mat-hint>
+          </mat-form-field>
+          <mat-form-field class="geex-col-completa">
+            <mat-label>Inicio de la residencia legal</mat-label>
+            <input matInput [matDatepicker]="selectorInicial" formControlName="fechaResidenciaInicial" [max]="hoy"
+                   placeholder="dd/mm/aaaa" />
+            <mat-datepicker-toggle matIconSuffix [for]="selectorInicial" />
+            <mat-datepicker #selectorInicial />
+            <mat-hint>Concesión de la residencia inicial: desde aquí se cuentan los años para la nacionalidad</mat-hint>
+            <mat-error>Fecha no válida o posterior a hoy</mat-error>
+          </mat-form-field>
+        </div>
+        @if (!renovacion() && v.residente && !tarjeta()?.fechaCaducidad) {
+          <p class="geex-texto-suave sin-plazo">Indica la fecha de caducidad para que el programa calcule cuándo avisar
+            al cliente y hasta cuándo puede presentar la renovación.</p>
+        }
+      </form>
+
+      <section class="geex-tarjeta" aria-labelledby="titulo-historico">
+        <h2 id="titulo-historico" class="titulo">Histórico de residencias</h2>
+        @if (v.historico.length) {
+          <ol class="historico">
+            @for (t of v.historico; track t.id) {
+              <li class="historico__tarjeta">
+                <strong>{{ etiqueta(t.tipo) || 'Tipo sin indicar' }}</strong>
+                <span class="geex-texto-suave">
+                  @if (t.fechaConcesion) { Concedida el {{ fecha(t.fechaConcesion) }} · }
+                  Caducó el {{ fecha(t.fechaCaducidad) || '—' }}
+                  @if (t.presentadaEl) { · Renovación presentada el {{ fecha(t.presentadaEl) }} }
+                </span>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="geex-texto-suave">Aún no hay tarjetas anteriores. Al registrar una renovación concedida, la tarjeta
+            actual pasa a este histórico.</p>
+        }
+      </section>
+    </div>
+  }
+}
+
+@if (formulario.dirty && puedeEditar()) {
+  <geex-barra-cambios [guardando]="guardando()" (guardar)="guardar()" (descartar)="cargar()" />
+}
+
+<ng-template #dialogoPresentada>
+  <h2 mat-dialog-title>Renovación presentada</h2>
+  <mat-dialog-content>
+    <p class="geex-texto-suave dialogo__texto">Deja de avisar de esta renovación y aparece como «Presentada» en
+      Renovaciones y Plazos.</p>
+    <form [formGroup]="formularioPresentada" class="geex-formulario" (ngSubmit)="confirmarPresentada()">
+      <mat-form-field>
+        <mat-label>Fecha de presentación</mat-label>
+        <input matInput [matDatepicker]="selectorPresentada" formControlName="fecha" [max]="hoy" placeholder="dd/mm/aaaa" />
+        <mat-datepicker-toggle matIconSuffix [for]="selectorPresentada" />
+        <mat-datepicker #selectorPresentada />
+        <mat-error>Indica una fecha válida, no posterior a hoy</mat-error>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="button" (click)="confirmarPresentada()"><mat-icon>check</mat-icon> Guardar</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #dialogoRenovacion>
+  <h2 mat-dialog-title>Registrar renovación concedida</h2>
+  <mat-dialog-content>
+    <p class="geex-texto-suave dialogo__texto">La tarjeta actual pasa al histórico y esta queda como vigente.</p>
+    <form [formGroup]="formularioRenovacion" class="geex-formulario" (ngSubmit)="confirmarRenovacion()">
+      <mat-form-field>
+        <mat-label>Tipo de residencia</mat-label>
+        <mat-select formControlName="tipo">
+          @for (o of opciones(formularioRenovacion.controls.tipo.value); track o.codigo) {
+            <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Indica el tipo de residencia</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Fecha de concesión</mat-label>
+        <input matInput [matDatepicker]="selectorNuevaConcesion" formControlName="fechaConcesion" [max]="hoy"
+               placeholder="dd/mm/aaaa" />
+        <mat-datepicker-toggle matIconSuffix [for]="selectorNuevaConcesion" />
+        <mat-datepicker #selectorNuevaConcesion />
+        <mat-error>Fecha no válida o posterior a hoy</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Nueva caducidad</mat-label>
+        <input matInput [matDatepicker]="selectorNuevaCaducidad" formControlName="fechaCaducidad" placeholder="dd/mm/aaaa" />
+        <mat-datepicker-toggle matIconSuffix [for]="selectorNuevaCaducidad" />
+        <mat-datepicker #selectorNuevaCaducidad />
+        <mat-error>Indica la fecha de caducidad</mat-error>
+      </mat-form-field>
+      @if (formularioRenovacion.hasError('caducidadAnterior') && formularioRenovacion.controls.fechaCaducidad.touched) {
+        <p class="error-campo" role="alert">La tarjeta debe caducar después de su concesión.</p>
+      }
+      <mat-form-field>
+        <mat-label>Siguiente tipo de residencia</mat-label>
+        <mat-select formControlName="siguienteTipo">
+          <mat-option value="">Sin indicar</mat-option>
+          @for (o of opciones(formularioRenovacion.controls.siguienteTipo.value); track o.codigo) {
+            <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="button" (click)="confirmarRenovacion()"><mat-icon>check</mat-icon> Registrar</button>
+  </mat-dialog-actions>
+</ng-template>

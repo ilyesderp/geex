@@ -11,13 +11,16 @@ import es.geex.identidad.application.port.in.ConsultaUsuarios;
 import es.geex.identidad.application.port.in.GestionPermisosUseCase;
 import es.geex.identidad.application.port.in.InicializarDespachoUseCase;
 import es.geex.identidad.application.port.out.MatrizPermisosRepository;
+import es.geex.identidad.application.port.out.MembresiaRepository;
 import es.geex.identidad.application.port.out.UsuarioRepository;
 import es.geex.identidad.domain.MatrizPermisos;
+import es.geex.identidad.domain.Membresia;
 import es.geex.identidad.domain.Usuario;
 import es.geex.identidad.domain.evento.EventosIdentidad.PermisosRolActualizados;
 import java.time.Clock;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,14 +30,17 @@ public class GestionPermisosService implements GestionPermisosUseCase, ConsultaU
 
     private final MatrizPermisosRepository matrices;
     private final UsuarioRepository usuarios;
+    private final MembresiaRepository membresias;
     private final ContextoUsuario contexto;
     private final PublicadorEventos eventos;
     private final Clock reloj;
 
     public GestionPermisosService(MatrizPermisosRepository matrices, UsuarioRepository usuarios,
-                                  ContextoUsuario contexto, PublicadorEventos eventos, Clock reloj) {
+                                  MembresiaRepository membresias, ContextoUsuario contexto, PublicadorEventos eventos,
+                                  Clock reloj) {
         this.matrices = matrices;
         this.usuarios = usuarios;
+        this.membresias = membresias;
         this.contexto = contexto;
         this.eventos = eventos;
         this.reloj = reloj;
@@ -66,6 +72,16 @@ public class GestionPermisosService implements GestionPermisosUseCase, ConsultaU
     @Override
     public Map<UsuarioId, String> obtenerNombres(Collection<UsuarioId> ids) {
         return usuarios.buscarVarios(ids).stream().collect(Collectors.toMap(Usuario::id, Usuario::nombreCompleto));
+    }
+
+    @Override
+    public List<Miembro> obtenerMiembrosConRol(DespachoId despacho, Rol rol) {
+        List<Membresia> conRol = membresias.listarPorDespacho(despacho).stream().filter(m -> m.rol() == rol).toList();
+        Map<UsuarioId, String> nombres = obtenerNombres(conRol.stream().map(Membresia::usuarioId).toList());
+        return conRol.stream()
+                .map(m -> new Miembro(m.usuarioId(), nombres.getOrDefault(m.usuarioId(), ""), m.activa()))
+                .sorted(Comparator.comparing(Miembro::nombre, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
     @Override

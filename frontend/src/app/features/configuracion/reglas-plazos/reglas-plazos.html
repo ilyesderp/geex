@@ -1,0 +1,221 @@
+<section class="geex-pagina">
+  <div class="geex-pagina__cabecera">
+    <div>
+      <h1>Reglas de plazos</h1>
+      <p>Cuándo avisar al cliente y cuándo puede presentar cada trámite. Los valores iniciales son los de la norma; al
+        cambiar una regla se recalculan todos los plazos del despacho.</p>
+    </div>
+  </div>
+
+  @if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+  @if (reglas(); as r) {
+    <div class="geex-aviso explicacion">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>
+        Los meses y años se cuentan de fecha a fecha; los días hábiles excluyen sábados, domingos y los festivos del
+        <a routerLink="../calendario">calendario laboral</a>. Si el último día para presentar es inhábil, pasa al
+        primer hábil siguiente (art. 30 de la Ley 39/2015). Las fechas de aviso no se mueven.
+      </span>
+    </div>
+
+    <section class="geex-tarjeta" aria-labelledby="titulo-renovacion">
+      <h2 id="titulo-renovacion" class="titulo">Renovación de la residencia, por régimen</h2>
+      <ul class="reglas">
+        @for (regla of r.renovacion; track regla.regimen) {
+          <li class="regla">
+            <div class="regla__texto">
+              <div class="regla__nombre">
+                <strong>{{ regla.etiqueta }}</strong>
+                @if (regla.modificada) { <span class="geex-etiqueta geex-etiqueta--aviso">Cambiada por el despacho</span> }
+                @if (regla.heredada) {
+                  <span class="geex-etiqueta">Usa la regla de «{{ etiquetaHeredada(regla.heredada) }}»</span>
+                }
+              </div>
+              <ul class="regla__valores">
+                <li><span>Aviso al cliente</span> {{ texto(regla.aviso) }} antes de la caducidad</li>
+                <li><span>Se presenta desde</span>
+                  {{ regla.apertura ? texto(regla.apertura) + ' antes' : 'cualquier momento mientras esté vigente' }}</li>
+                <li><span>Último día</span>
+                  {{ regla.posterior ? texto(regla.posterior) + ' después (con posible sanción)' : 'el de la caducidad' }}</li>
+              </ul>
+              @if (regla.fundamento) { <p class="regla__fundamento">{{ regla.fundamento }}</p> }
+            </div>
+            @if (r.puedeEditar) {
+              <div class="regla__acciones">
+                <button matButton="outlined" type="button" (click)="editarRenovacion(regla)"
+                        [attr.aria-label]="'Cambiar la regla de ' + regla.etiqueta">
+                  <mat-icon>edit</mat-icon> Cambiar
+                </button>
+                @if (regla.modificada) {
+                  <button matButton type="button" (click)="restablecerRenovacion(regla)"
+                          [attr.aria-label]="'Restablecer la regla de ' + regla.etiqueta">
+                    <mat-icon>restart_alt</mat-icon> Restablecer
+                  </button>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="geex-tarjeta" aria-labelledby="titulo-nacionalidad">
+      <h2 id="titulo-nacionalidad" class="titulo">Nacionalidad por residencia, por supuesto</h2>
+      <ul class="reglas">
+        @for (regla of r.nacionalidad; track regla.supuesto) {
+          <li class="regla">
+            <div class="regla__texto">
+              <div class="regla__nombre">
+                <strong>{{ regla.etiqueta }}</strong>
+                @if (regla.modificada) { <span class="geex-etiqueta geex-etiqueta--aviso">Cambiada por el despacho</span> }
+                @if (regla.heredada) {
+                  <span class="geex-etiqueta">Usa la regla de «{{ etiquetaHeredada(regla.heredada) }}»</span>
+                }
+              </div>
+              <ul class="regla__valores">
+                <li><span>Residencia exigida</span> {{ texto(regla.requisito) }}</li>
+                <li><span>Aviso al cliente</span> {{ texto(regla.aviso) }} antes</li>
+              </ul>
+              @if (regla.fundamento) { <p class="regla__fundamento">{{ regla.fundamento }}</p> }
+            </div>
+            @if (r.puedeEditar) {
+              <div class="regla__acciones">
+                <button matButton="outlined" type="button" (click)="editarNacionalidad(regla)"
+                        [attr.aria-label]="'Cambiar la regla de ' + regla.etiqueta">
+                  <mat-icon>edit</mat-icon> Cambiar
+                </button>
+                @if (regla.modificada) {
+                  <button matButton type="button" (click)="restablecerNacionalidad(regla)"
+                          [attr.aria-label]="'Restablecer la regla de ' + regla.etiqueta">
+                    <mat-icon>restart_alt</mat-icon> Restablecer
+                  </button>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</section>
+
+<ng-template #dialogoRenovacion>
+  <h2 mat-dialog-title>Renovación · {{ editandoRenovacion()?.etiqueta }}</h2>
+  <mat-dialog-content>
+    <form [formGroup]="formularioRenovacion" class="dialogo" (ngSubmit)="guardarRenovacion()">
+      <fieldset class="duracion" formGroupName="aviso">
+        <legend>Avisar al cliente antes de la caducidad</legend>
+        <mat-form-field class="duracion__cantidad">
+          <mat-label>Cantidad</mat-label>
+          <input matInput type="number" min="0" formControlName="cantidad" />
+          <mat-error>Indica un número entre 0 y 3650</mat-error>
+        </mat-form-field>
+        <mat-form-field class="duracion__unidad">
+          <mat-label>Unidad</mat-label>
+          <mat-select formControlName="unidad">
+            @for (u of unidadesDias; track u.valor) { <mat-option [value]="u.valor">{{ u.plural }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+      </fieldset>
+
+      <fieldset class="duracion" formGroupName="apertura">
+        <legend>Se puede presentar desde (antes de la caducidad)</legend>
+        <mat-checkbox class="duracion__sin" [formControl]="formularioRenovacion.controls.conApertura">
+          La norma fija un inicio
+        </mat-checkbox>
+        @if (formularioRenovacion.controls.conApertura.value) {
+          <mat-form-field class="duracion__cantidad">
+            <mat-label>Cantidad</mat-label>
+            <input matInput type="number" min="0" formControlName="cantidad" />
+            <mat-error>Indica un número entre 0 y 3650</mat-error>
+          </mat-form-field>
+          <mat-form-field class="duracion__unidad">
+            <mat-label>Unidad</mat-label>
+            <mat-select formControlName="unidad">
+              @for (u of unidadesDias; track u.valor) { <mat-option [value]="u.valor">{{ u.plural }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+        }
+      </fieldset>
+
+      <fieldset class="duracion" formGroupName="posterior">
+        <legend>Plazo después de la caducidad</legend>
+        <mat-checkbox class="duracion__sin" [formControl]="formularioRenovacion.controls.conPosterior">
+          Se admite después de caducar (con posible sanción)
+        </mat-checkbox>
+        @if (formularioRenovacion.controls.conPosterior.value) {
+          <mat-form-field class="duracion__cantidad">
+            <mat-label>Cantidad</mat-label>
+            <input matInput type="number" min="0" formControlName="cantidad" />
+            <mat-error>Indica un número entre 0 y 3650</mat-error>
+          </mat-form-field>
+          <mat-form-field class="duracion__unidad">
+            <mat-label>Unidad</mat-label>
+            <mat-select formControlName="unidad">
+              @for (u of unidadesDias; track u.valor) { <mat-option [value]="u.valor">{{ u.plural }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+        }
+      </fieldset>
+
+      <mat-form-field class="dialogo__fundamento">
+        <mat-label>Fundamento</mat-label>
+        <textarea matInput formControlName="fundamento" rows="3" maxlength="500"></textarea>
+        <mat-hint>Norma o criterio en que se basa (se muestra junto a cada plazo)</mat-hint>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="button" [disabled]="guardando()" (click)="guardarRenovacion()">
+      <mat-icon>check</mat-icon> Guardar y recalcular
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #dialogoNacionalidad>
+  <h2 mat-dialog-title>Nacionalidad · {{ editandoNacionalidad()?.etiqueta }}</h2>
+  <mat-dialog-content>
+    <form [formGroup]="formularioNacionalidad" class="dialogo" (ngSubmit)="guardarNacionalidad()">
+      <fieldset class="duracion" formGroupName="requisito">
+        <legend>Residencia legal exigida</legend>
+        <mat-form-field class="duracion__cantidad">
+          <mat-label>Cantidad</mat-label>
+          <input matInput type="number" min="1" formControlName="cantidad" />
+          <mat-error>Indica un número válido</mat-error>
+        </mat-form-field>
+        <mat-form-field class="duracion__unidad">
+          <mat-label>Unidad</mat-label>
+          <mat-select formControlName="unidad">
+            @for (u of unidadesNacionalidad; track u.valor) { <mat-option [value]="u.valor">{{ u.plural }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+      </fieldset>
+      <fieldset class="duracion" formGroupName="aviso">
+        <legend>Avisar al cliente antes de la fecha</legend>
+        <mat-form-field class="duracion__cantidad">
+          <mat-label>Cantidad</mat-label>
+          <input matInput type="number" min="0" formControlName="cantidad" />
+          <mat-error>Indica un número válido</mat-error>
+        </mat-form-field>
+        <mat-form-field class="duracion__unidad">
+          <mat-label>Unidad</mat-label>
+          <mat-select formControlName="unidad">
+            @for (u of unidadesNacionalidad; track u.valor) { <mat-option [value]="u.valor">{{ u.plural }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+      </fieldset>
+      <mat-form-field class="dialogo__fundamento">
+        <mat-label>Fundamento</mat-label>
+        <textarea matInput formControlName="fundamento" rows="3" maxlength="500"></textarea>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="button" [disabled]="guardando()" (click)="guardarNacionalidad()">
+      <mat-icon>check</mat-icon> Guardar y recalcular
+    </button>
+  </mat-dialog-actions>
+</ng-template>
