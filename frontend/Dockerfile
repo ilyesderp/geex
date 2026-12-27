@@ -18,6 +18,9 @@ RUN npm run build
 
 # ── 2. Servidor web ─────────────────────────────────────────────────────────
 FROM nginx:1.29-alpine
+# La imagen oficial se publica con menos frecuencia que los parches de Alpine: se aplican al construir
+# (el análisis de Trivy en CI falla si queda alguna vulnerabilidad alta o crítica con arreglo disponible)
+RUN apk upgrade --no-cache
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY frontend/nginx/cabeceras-seguridad.conf /etc/nginx/cabeceras-seguridad.conf
 COPY --from=construccion /app/dist/geex-frontend/browser /usr/share/nginx/html

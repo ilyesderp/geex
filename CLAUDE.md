@@ -104,6 +104,11 @@ cd frontend && npx ng build && npm run e2e:visual   # screenshots + accessibilit
 - Search and filter fields: icon prefix **without** `<mat-label>` (use `placeholder` + `aria-label`, class
   `geex-buscador`). An outlined field with both a prefix icon and a floating label draws stray border
   fragments at fractional display scaling (120 %, 125 %, 150 %).
+- A migration counts as "applied" as soon as **any** database has run it, including the local dev database
+  `geex`. While writing a new migration, test it with Testcontainers or `geex_e2e`, not with a dev backend
+  that is running on `geex`; once it has reached a database, change it only through a new migration. If a
+  draft did reach `geex`, compare the schema with the final file and align it (what `flyway repair` does)
+  instead of dropping data. (`application.yml` keeps DevTools from restarting on migration saves.)
 - Personal or private files go in `privado/`; `docs/**/*.pdf` is *not* git-ignored.
 
 ## Personal instructions (local only, not in git)

@@ -8,6 +8,10 @@ import { TokenAccesoRespuesta } from '../../api/generated/model/tokenAccesoRespu
 /** Permiso de la aplicación (mismos valores que el enum Permiso del backend). */
 export type Permiso = Perfil['permisos'][number];
 
+/** Con alguno de estos permisos se administra algo de Configuración. */
+const PERMISOS_CONFIGURACION: Permiso[] = ['CONFIGURACION_GESTIONAR', 'USUARIOS_GESTIONAR', 'PERMISOS_GESTIONAR',
+  'AUDITORIA_VER'];
+
 /** Margen para renovar el token de acceso antes de que caduque. */
 const MARGEN_RENOVACION_MS = 60_000;
 
@@ -35,6 +39,16 @@ export class SesionService {
   readonly perfil = this._perfil.asReadonly();
   readonly autenticado = computed(() => this._token() !== null && this._perfil() !== null);
   readonly permisos = computed(() => new Set<string>(this._perfil()?.permisos ?? []));
+
+  /**
+   * El personal del despacho puede consultar Configuración. Un colaborador externo no (solo le incumben los
+   * clientes que ha aportado), salvo que el titular le haya dado un permiso de administración.
+   */
+  readonly puedeVerConfiguracion = computed(() => {
+    const perfil = this._perfil();
+    return !!perfil && (perfil.despachoActual.rol !== 'COLABORADOR'
+      || PERMISOS_CONFIGURACION.some((p) => this.permisos().has(p)));
+  });
 
   tienePermiso(permiso: Permiso): boolean {
     return this.permisos().has(permiso);

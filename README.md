@@ -49,9 +49,10 @@ The project is being built in phases. **Phase 0 (foundations) is complete**; see
 |---|---|
 | Backend | Java 25 · Spring Boot 4.1 · Spring Security (OAuth2 Resource Server, JWT) · Spring Data JPA + JDBC · Spring Modulith 2.1 · Flyway · springdoc-openapi |
 | Database | PostgreSQL 17 (+ pgvector, prepared for the AI phase) with Row Level Security |
+| File storage | Private S3-compatible store: SeaweedFS locally, Amazon S3 on AWS ([ADR 0007](docs/adr/0007-file-storage-s3-port.md)) |
 | Frontend | Angular 22 · Angular Material 3 · TypeScript (strict) · RxJS + signals · client generated with OpenAPI Generator |
 | Testing | JUnit 5 · AssertJ · Testcontainers · ArchUnit · Spring Modulith tests · Vitest · Playwright (end-to-end tests in CI) |
-| Quality & security | GitHub Actions · CodeQL · gitleaks · Dependabot · dependency review · JaCoCo |
+| Quality & security | GitHub Actions · CodeQL · gitleaks · Trivy (container images) · Dependabot · dependency review · JaCoCo |
 | Delivery | Docker multi-stage images (non-root) · GitHub Container Registry · Docker Compose |
 
 ## Architecture
@@ -80,8 +81,10 @@ Backend modules (`backend/src/main/java/es/geex/`):
 | `compartido` | Shared kernel: IDs, roles, permissions, execution context (`ScopedValue`), tenant-aware `DataSource`, transactional use-case proxies, error handling (RFC 9457) |
 | `identidad` | Users, login, JWT, refresh-token rotation, invitations, password reset, roles & permissions |
 | `despacho` | The firm (tenant) and its details |
-| `configuracion` | Configurable dropdown lists (18 lists from the requirements document, 244 nationalities) |
+| `configuracion` | Configurable dropdown lists (19 lists from the requirements document, 244 nationalities), custom fields, saved list views |
 | `calendario` | National, regional and local non-working days (base of every deadline computation) |
+| `contactos` | Client file: general data, contact methods, ID document, linked relatives, notes, GDPR consents, residence and nationality |
+| `plazos` | Deadline engine (Ley 39/2015 art. 30) and read model for Renovaciones, Nacionalidades and Plazos, with editable rules ([ADR 0008](docs/adr/0008-deadline-engine-read-model.md)) |
 | `auditoria` | Append-only activity log, fed by domain events |
 
 More detail in the [architecture decision records](docs/adr/) and the
@@ -96,7 +99,9 @@ More detail in the [architecture decision records](docs/adr/) and the
 powershell -ExecutionPolicy Bypass -File scripts/setup.ps1   # Windows
 ./scripts/setup.sh                                            # Linux / macOS
 
-# 2. Start PostgreSQL and Mailpit
+#    (re-run it after updating: it adds any new variables to an existing .env and keeps your values)
+
+# 2. Start PostgreSQL, the file store (SeaweedFS) and Mailpit
 docker compose up -d
 
 # 3. Backend  → http://localhost:8080  (API docs: /swagger-ui.html)
@@ -136,7 +141,7 @@ The integration tests run the whole application against a real PostgreSQL starte
 |---|---|---|
 | Backend CI | every PR and push | `./mvnw verify` with Testcontainers, coverage report |
 | Frontend CI | every PR and push | generate API client, lint, unit tests, production build |
-| Seguridad | every PR, push and weekly | gitleaks over the full history, dependency review |
+| Seguridad | every PR, push and weekly | gitleaks over the full history, dependency review, Trivy scan of both Docker images (fails on fixable high/critical CVEs) |
 | CodeQL | every PR, push and weekly | static analysis of Java and TypeScript |
 | Publicación | push to `main`, tags `v*` | builds and publishes Docker images to GHCR; GitHub Release for tags |
 
@@ -147,7 +152,7 @@ Branches: `main` (protected, PRs only) ← `develop` ← `feature/*`. All third-
 | Phase | Content | Status |
 |---|---|---|
 | 0 | Foundations: installation, authentication, users, roles & permissions, dropdown lists, working-day calendar, audit log, CI/CD | ✅ |
-| 1 | Contacts and deadline engine: client file, linked relatives, residence & nationality dates, renewals, deadlines | ⬜ |
+| 1 | Contacts and deadline engine: client file, linked relatives, residence & nationality dates, renewals, deadlines | 🟡 (steps 1-3 of 4 built: foundations, contacts, deadline engine and screens; demo data and final review pending) |
 | 2 | Case files: statuses, checklists per procedure, documents with expiry, follow-ups, requirements, appeals | ⬜ |
 | 3 | Tasks with automatic workflow rules, shared agenda | ⬜ |
 | 4 | Data import (Excel/CSV mapping wizard, document folders) | ⬜ |

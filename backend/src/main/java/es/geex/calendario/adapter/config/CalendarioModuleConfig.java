@@ -1,6 +1,7 @@
 package es.geex.calendario.adapter.config;
 
 import es.geex.calendario.application.port.in.CalendarioUseCase;
+import es.geex.calendario.application.port.in.ConsultaCalendario;
 import es.geex.calendario.application.port.in.InicializarCalendarioUseCase;
 import es.geex.calendario.application.port.out.ComunidadDespachoPort;
 import es.geex.calendario.application.port.out.DiaInhabilRepository;
@@ -27,6 +28,12 @@ class CalendarioModuleConfig {
     CalendarioUseCase calendarioUseCase(@Qualifier("calendarioService") CalendarioService s,
                                         PlatformTransactionManager tx) {
         return CasosDeUso.transaccional(CalendarioUseCase.class, s, tx);
+    }
+
+    @Bean
+    ConsultaCalendario consultaCalendario(@Qualifier("calendarioService") CalendarioService s,
+                                          PlatformTransactionManager tx) {
+        return CasosDeUso.transaccional(ConsultaCalendario.class, s, tx);
     }
 
     @Bean

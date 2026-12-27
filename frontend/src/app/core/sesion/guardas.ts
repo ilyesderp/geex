@@ -60,6 +60,10 @@ export const soloSinSesion: CanActivateFn = async () => {
   return sesion.autenticado() ? router.createUrlTree(['/']) : true;
 };
 
+/** Configuración: todo el personal, pero no los colaboradores externos. */
+export const exigirAccesoConfiguracion: CanActivateFn = () =>
+  inject(SesionService).puedeVerConfiguracion() || inject(Router).createUrlTree(['/sin-permiso']);
+
 /** Exige un permiso concreto (el servidor lo comprueba igualmente; esto solo evita pantallas vacías). */
 export function exigirPermiso(permiso: Permiso): CanActivateFn {
   return () => inject(SesionService).tienePermiso(permiso) || inject(Router).createUrlTree(['/sin-permiso']);

@@ -29,7 +29,9 @@
           <small>{{ perfil.email }}</small>
         </div>
         <a mat-menu-item routerLink="/mi-cuenta"><mat-icon>person</mat-icon>Mi cuenta</a>
-        <a mat-menu-item routerLink="/configuracion"><mat-icon>settings</mat-icon>Configuración</a>
+        @if (sesion.puedeVerConfiguracion()) {
+          <a mat-menu-item routerLink="/configuracion"><mat-icon>settings</mat-icon>Configuración</a>
+        }
         @if (otrosDespachos().length) {
           <button mat-menu-item [matMenuTriggerFor]="menuDespachos"><mat-icon>swap_horiz</mat-icon>Cambiar de despacho</button>
         }

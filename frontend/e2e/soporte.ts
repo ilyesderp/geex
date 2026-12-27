@@ -52,15 +52,17 @@ export async function enlaceDelCorreo(destinatario: string, tipo: 'activar' | 'r
  * Se excluyen los elementos dentro de zonas desplazables a propósito (tablas anchas en móvil).
  */
 export async function sinDesbordamientoHorizontal(page: Page): Promise<void> {
-  const { ancho, fuera } = await page.evaluate(() => {
+  const { ancho, visible, fuera } = await page.evaluate(() => {
     const vw = document.documentElement.clientWidth;
     const dentroDeZonaDesplazable = (el: Element) => !!el.closest('.geex-tabla-contenedor, .cdk-overlay-container');
     const fuera = [...document.querySelectorAll('body *')]
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > vw + 1 && !dentroDeZonaDesplazable(el); })
       .slice(0, 5)
       .map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')} (derecha=${Math.round(el.getBoundingClientRect().right)})`);
-    return { ancho: document.documentElement.scrollWidth, fuera };
+    return { ancho: document.documentElement.scrollWidth, visible: vw, fuera };
   });
   expect(fuera, `elementos que se salen por la derecha en ${page.url()} (${page.viewportSize()!.width} px)`).toEqual([]);
-  expect(ancho, `desplazamiento horizontal en ${page.url()}`).toBeLessThanOrEqual(page.viewportSize()!.width);
+  // Se compara con el ancho visible real, no con el pedido: con el escalado de Windows (120 %) una ventana de
+  // «390 px» mide 391, y con barra de desplazamiento visible, 17 px menos
+  expect(ancho, `desplazamiento horizontal en ${page.url()}`).toBeLessThanOrEqual(visible);
 }

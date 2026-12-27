@@ -1,0 +1,342 @@
+<div [class.geex-pagina]="esNuevo">
+@if (!listas()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (esNuevo) {
+  <div class="geex-pagina__cabecera">
+    <div>
+      <h1>{{ principal() ? 'Nuevo contacto vinculado' : 'Nuevo contacto' }}</h1>
+      <p>El código de cliente y la fecha de alta se asignan al guardar. Para un cliente hacen falta al menos un
+        teléfono y un correo; para un familiar vinculado basta con uno de los dos.</p>
+    </div>
+  </div>
+}
+
+<form [formGroup]="formulario" (ngSubmit)="guardar()" class="general" novalidate>
+  @if (principal(); as p) {
+    <section class="geex-tarjeta bloque bloque--vinculo">
+      <h2 class="bloque__titulo"><mat-icon aria-hidden="true">family_restroom</mat-icon> Vínculo con {{ p.nombreCompleto }}</h2>
+      <p class="geex-texto-suave">Parentesco a efectos de extranjería con el cliente {{ p.codigo }} (obligatorio).</p>
+      <div class="geex-formulario geex-formulario--2col">
+        <mat-form-field>
+          <mat-label>Parentesco</mat-label>
+          <mat-select formControlName="parentesco" required>
+            @for (o of opciones('PARENTESCO', null); track o.codigo) {
+              <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>Elige el parentesco</mat-error>
+        </mat-form-field>
+        @if (formulario.controls.parentesco.value === 'OTROS_FAMILIARES') {
+          <mat-form-field>
+            <mat-label>¿Qué familiar es?</mat-label>
+            <input matInput formControlName="detalleParentesco" placeholder="p. ej. hermano, sobrina" maxlength="150" />
+            <mat-error>Escribe de qué familiar se trata</mat-error>
+          </mat-form-field>
+        }
+      </div>
+    </section>
+  }
+
+  @if (ficha(); as f) {
+    <section class="geex-tarjeta bloque">
+      <h2 class="bloque__titulo"><mat-icon aria-hidden="true">id_card</mat-icon> Documento de identidad</h2>
+      <p class="geex-texto-suave">Anverso y reverso de la tarjeta de residencia o del pasaporte (JPG, PNG o PDF, hasta 10 MB).</p>
+      <geex-documento-identidad [ficha]="f" />
+    </section>
+  }
+
+  <section class="geex-tarjeta bloque">
+    <h2 class="bloque__titulo"><mat-icon aria-hidden="true">person</mat-icon> Datos genéricos</h2>
+    <div class="geex-formulario geex-formulario--2col">
+      <mat-form-field>
+        <mat-label>Tipo de persona</mat-label>
+        <mat-select formControlName="tipoPersona">
+          @for (o of opciones('TIPO_PERSONA', formulario.controls.tipoPersona.value); track o.codigo) {
+            <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Tipo de cliente</mat-label>
+        <mat-select formControlName="tipoCliente">
+          @for (o of opciones('TIPO_CLIENTE', formulario.controls.tipoCliente.value); track o.codigo) {
+            <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field [class.geex-col-completa]="esJuridica()">
+        <mat-label>{{ esJuridica() ? 'Razón social' : 'Nombre' }}</mat-label>
+        <input matInput formControlName="nombre" autocomplete="off" maxlength="150" />
+        <mat-error>{{ esJuridica() ? 'La razón social es obligatoria' : 'El nombre es obligatorio' }}</mat-error>
+      </mat-form-field>
+      @if (!esJuridica()) {
+        <mat-form-field>
+          <mat-label>Primer apellido</mat-label>
+          <input matInput formControlName="apellido1" autocomplete="off" required maxlength="100" />
+          <mat-error>El primer apellido es obligatorio</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Segundo apellido</mat-label>
+          <input matInput formControlName="apellido2" autocomplete="off" maxlength="100" />
+          <mat-hint>Si lo tiene</mat-hint>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Género</mat-label>
+          <mat-select formControlName="genero">
+            <mat-option value="">Sin indicar</mat-option>
+            @for (o of opciones('GENERO', formulario.controls.genero.value); track o.codigo) {
+              <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      <mat-form-field>
+        <mat-label>Tipo de documento</mat-label>
+        <mat-select formControlName="tipoDocumento">
+          <mat-option value="">Sin documento</mat-option>
+          @for (o of opciones('TIPO_DOCUMENTO_IDENTIDAD', formulario.controls.tipoDocumento.value); track o.codigo) {
+            <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Número de documento</mat-label>
+        <input matInput formControlName="numeroDocumento" autocomplete="off" maxlength="30" />
+        @if (errorDocumento(); as error) { <mat-error>{{ error }}</mat-error> }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Nacionalidad</mat-label>
+        <mat-select formControlName="nacionalidad">
+          <mat-option value="">Sin indicar</mat-option>
+          @for (o of opciones('NACIONALIDAD', formulario.controls.nacionalidad.value); track o.codigo) {
+            <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Régimen de extranjería</mat-label>
+        <mat-select formControlName="regimen">
+          <mat-option value="">Sin indicar</mat-option>
+          @for (o of opciones('REGIMEN', formulario.controls.regimen.value); track o.codigo) {
+            <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Determina con cuánta antelación se avisa de la renovación</mat-hint>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Residente en España</mat-label>
+        <mat-select formControlName="residente">
+          <mat-option [value]="true">Sí</mat-option>
+          <mat-option [value]="false">No</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (!esJuridica()) {
+        <mat-form-field>
+          <mat-label>Fecha de nacimiento</mat-label>
+          <input matInput [matDatepicker]="calendario" formControlName="fechaNacimiento" placeholder="dd/mm/aaaa"
+                 [min]="fechaMinima" [max]="hoy" />
+          <mat-datepicker-toggle matIconSuffix [for]="calendario" />
+          <mat-datepicker #calendario startView="multi-year" />
+          <mat-error>{{ errorFechaNacimiento() }}</mat-error>
+        </mat-form-field>
+      }
+      <mat-form-field>
+        <mat-label>{{ esJuridica() ? 'Lugar de constitución' : 'Lugar de nacimiento' }}</mat-label>
+        <input matInput formControlName="lugarNacimiento" maxlength="150" />
+      </mat-form-field>
+
+      @if (!esJuridica()) {
+        <mat-form-field>
+          <mat-label>Estado civil</mat-label>
+          <mat-select formControlName="estadoCivil">
+            <mat-option value="">Sin indicar</mat-option>
+            @for (o of opciones('ESTADO_CIVIL', formulario.controls.estadoCivil.value); track o.codigo) {
+              <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Nombre del padre</mat-label>
+          <input matInput formControlName="nombrePadre" maxlength="150" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Nombre de la madre</mat-label>
+          <input matInput formControlName="nombreMadre" maxlength="150" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Número de hijos</mat-label>
+          <input matInput type="number" min="0" max="30" formControlName="numeroHijos" />
+          <mat-error>Entre 0 y 30</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Hijos menores nacidos en España</mat-label>
+          <mat-select formControlName="hijosMenoresNacidosEspana">
+            <mat-option [value]="null">Sin indicar</mat-option>
+            <mat-option [value]="true">Sí</mat-option>
+            <mat-option [value]="false">No</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+  </section>
+
+  <section class="geex-tarjeta bloque">
+    <h2 class="bloque__titulo"><mat-icon aria-hidden="true">contact_phone</mat-icon> Medios de contacto</h2>
+    @if (errorMedios(); as error) {
+      @if (formulario.touched || formulario.dirty) {
+        <div class="geex-aviso geex-aviso--advertencia" role="alert">
+          <mat-icon aria-hidden="true">info</mat-icon><span>{{ error }}</span>
+        </div>
+      }
+    }
+
+    <h3 class="medios__titulo">Teléfonos</h3>
+    <div formArrayName="telefonos" class="medios">
+      @for (t of telefonos.controls; track t; let i = $index) {
+        <div class="medio" [formGroupName]="i">
+          <mat-form-field class="medio__principal">
+            <mat-label>Teléfono {{ i + 1 }}</mat-label>
+            <input matInput type="tel" formControlName="numero" autocomplete="off" maxlength="30" />
+            <mat-error>{{ t.get('numero')?.hasError('required') ? 'El teléfono es obligatorio'
+              : 'Solo cifras, espacios y el prefijo con +' }}</mat-error>
+          </mat-form-field>
+          <mat-form-field class="medio__obs">
+            <mat-label>Observaciones</mat-label>
+            <input matInput formControlName="observaciones" placeholder="p. ej. de su hermano, habla español" maxlength="200" />
+          </mat-form-field>
+          @if (puedeEditar()) {
+            <button matIconButton type="button" class="medio__quitar" (click)="quitar(telefonos, i)"
+                    [attr.aria-label]="'Quitar el teléfono ' + (i + 1)" matTooltip="Quitar">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    @if (puedeEditar()) {
+      <button matButton type="button" (click)="anadirTelefono()"><mat-icon>add</mat-icon> Añadir teléfono</button>
+    }
+
+    <h3 class="medios__titulo">Correos electrónicos</h3>
+    <div formArrayName="emails" class="medios">
+      @for (e of emails.controls; track e; let i = $index) {
+        <div class="medio" [formGroupName]="i">
+          <mat-form-field class="medio__principal">
+            <mat-label>Correo {{ i + 1 }}</mat-label>
+            <input matInput type="email" formControlName="direccion" autocomplete="off" maxlength="254" />
+            <mat-error>{{ e.get('direccion')?.hasError('required') ? 'El correo es obligatorio'
+              : 'Correo no válido (p. ej. nombre@dominio.es)' }}</mat-error>
+          </mat-form-field>
+          <mat-form-field class="medio__obs">
+            <mat-label>Observaciones</mat-label>
+            <input matInput formControlName="observaciones" maxlength="200" />
+          </mat-form-field>
+          @if (puedeEditar()) {
+            <button matIconButton type="button" class="medio__quitar" (click)="quitar(emails, i)"
+                    [attr.aria-label]="'Quitar el correo ' + (i + 1)" matTooltip="Quitar">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    @if (puedeEditar()) {
+      <button matButton type="button" (click)="anadirEmail()"><mat-icon>add</mat-icon> Añadir correo</button>
+    }
+
+    <h3 class="medios__titulo">Direcciones</h3>
+    <p class="geex-texto-suave medios__ayuda">La de empadronamiento es la que se usa por defecto (escritos, carátulas).</p>
+    <div formArrayName="direcciones" class="direcciones">
+      @for (d of direcciones.controls; track d; let i = $index) {
+        <fieldset class="direccion" [formGroupName]="i">
+          <legend class="cdk-visually-hidden">Dirección {{ i + 1 }}</legend>
+          <div class="direccion__cabecera">
+            <mat-form-field class="direccion__tipo">
+              <mat-label>Tipo</mat-label>
+              <mat-select formControlName="tipo">
+                @for (o of opciones('TIPO_DIRECCION', d.value['tipo']); track o.codigo) {
+                  <mat-option [value]="o.codigo">{{ o.etiqueta }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            @if (puedeEditar()) {
+              <button matIconButton type="button" (click)="quitar(direcciones, i)"
+                      [attr.aria-label]="'Quitar la dirección ' + (i + 1)" matTooltip="Quitar">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </div>
+          <div class="geex-formulario direccion__campos">
+            <mat-form-field class="direccion__via">
+              <mat-label>Dirección</mat-label>
+              <input matInput formControlName="via" placeholder="Calle, número, piso y puerta" autocomplete="off" maxlength="200" />
+              <mat-error>Escribe la dirección</mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Código postal</mat-label>
+              <input matInput formControlName="codigoPostal" inputmode="numeric" autocomplete="off" maxlength="10" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Municipio</mat-label>
+              <input matInput formControlName="municipio" autocomplete="off" maxlength="100" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Provincia</mat-label>
+              <input matInput formControlName="provincia" autocomplete="off" maxlength="100" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>País</mat-label>
+              <input matInput formControlName="pais" placeholder="España" autocomplete="off" maxlength="100" />
+            </mat-form-field>
+            <mat-form-field class="direccion__via">
+              <mat-label>Observaciones</mat-label>
+              <input matInput formControlName="observaciones" maxlength="200" />
+            </mat-form-field>
+          </div>
+        </fieldset>
+      }
+    </div>
+    @if (puedeEditar()) {
+      <button matButton type="button" (click)="anadirDireccion()"><mat-icon>add</mat-icon> Añadir dirección</button>
+    }
+  </section>
+
+  <section class="geex-tarjeta bloque">
+    <h2 class="bloque__titulo"><mat-icon aria-hidden="true">handshake</mat-icon> Procedencia</h2>
+    <div class="geex-formulario geex-formulario--2col">
+      <mat-form-field>
+        <mat-label>Procedencia del cliente</mat-label>
+        <mat-select formControlName="colaboradorId">
+          <mat-option value="">Cliente directo del despacho</mat-option>
+          @for (c of colaboradores(); track c.id) {
+            @if (c.activo || c.id === formulario.controls.colaboradorId.value) {
+              <mat-option [value]="c.id">{{ c.nombre }}{{ c.activo ? '' : ' (desactivado)' }}</mat-option>
+            }
+          }
+        </mat-select>
+        <mat-hint>El colaborador externo que lo aportó; solo él (y el despacho) verá esta ficha</mat-hint>
+      </mat-form-field>
+    </div>
+  </section>
+
+  @if (esNuevo) {
+    <div class="geex-acciones acciones-nuevo">
+      <a matButton [routerLink]="principal() ? ['/contactos', principal()!.id, 'vinculados'] : ['/contactos']">Cancelar</a>
+      <button matButton="filled" type="submit" [disabled]="guardando()">
+        <mat-icon>person_add</mat-icon> {{ principal() ? 'Crear y vincular' : 'Crear contacto' }}
+      </button>
+    </div>
+  }
+</form>
+
+</div>
+
+@if (!esNuevo && formulario.dirty && puedeEditar()) {
+  <geex-barra-cambios [guardando]="guardando()" (guardar)="guardar()" (descartar)="descartar()" />
+}

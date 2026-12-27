@@ -29,9 +29,44 @@ export async function simularApi(page: Page, { conSesion }: { conSesion: boolean
       case camino === '/api/catalogos':
         return json(demo.catalogos);
       case /^\/api\/catalogos\/[A-Z_]+\/valores$/.test(camino):
-        return json(demo.valores);
+        return json(demo.valoresPorTipo[camino.split('/')[3]] ?? demo.valores);
+      case camino === '/api/contactos':
+        return json(demo.paginaContactos);
+      case camino === '/api/contactos/colaboradores':
+        return json(demo.colaboradores);
+      case camino === '/api/contactos/papelera':
+        return json(demo.papelera);
+      case camino === '/api/contactos/c-ahmed/residencia':
+        return json(demo.residenciaAhmed);
+      case camino === '/api/plazos/resumen':
+        return json(demo.resumenPlazos);
+      case camino === '/api/plazos/reglas':
+        return json(demo.reglasPlazos);
+      case camino === '/api/plazos': {
+        const tipos = new URL(ruta.request().url()).searchParams.getAll('tipo');
+        return json(tipos.length !== 1 ? demo.paginaPlazos
+          : tipos[0] === 'NACIONALIDAD' ? demo.paginaNacionalidades : demo.paginaRenovaciones);
+      }
+      case camino === '/api/contactos/c-ahmed':
+        return json(demo.fichaAhmed);
+      case camino === '/api/contactos/c-ion':
+        return json(demo.fichaNueva);
+      case /^\/api\/contactos\/c-[a-z]+\/notas$/.test(camino):
+        return json(demo.notasAhmed);
+      case /^\/api\/contactos\/c-[a-z]+\/vinculos$/.test(camino):
+        return json(demo.vinculosAhmed);
+      case /^\/api\/contactos\/c-[a-z]+\/consentimientos$/.test(camino):
+        return json(demo.consentimientosAhmed);
+      case /^\/api\/contactos\/c-[a-z]+\/documento-identidad\/(ANVERSO|REVERSO)$/.test(camino):
+        return ruta.fulfill({ contentType: 'image/svg+xml', body: demo.imagenTarjeta });
       case /^\/api\/calendario\/\d{4}$/.test(camino):
         return json(demo.calendario);
+      case camino === '/api/campos-personalizados/CONTACTO':
+        return json(demo.camposPersonalizados);
+      case camino === '/api/vistas/USUARIOS':
+        return json(demo.vistasUsuarios);
+      case /^\/api\/vistas\/[A-Z]+$/.test(camino):
+        return json([]);
       case camino === '/api/auditoria':
         return json(demo.auditoria);
       default:

@@ -1,0 +1,263 @@
+<div class="lista">
+  <div class="lista__barra">
+    <!-- Buscador sin etiqueta flotante (patrón del proyecto): la ayuda va en el placeholder -->
+    <mat-form-field class="lista__buscador geex-buscador" subscriptSizing="dynamic">
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input matInput type="search" [placeholder]="placeholderBusqueda()" [attr.aria-label]="'Buscar en ' + titulo()"
+             [ngModel]="estado().busqueda" (ngModelChange)="buscar($event)" />
+    </mat-form-field>
+
+    <div class="lista__herramientas">
+      @if (filtros().length) {
+        <button matButton="outlined" type="button" (click)="abrirFiltros()">
+          <mat-icon>filter_list</mat-icon>
+          Filtros
+          @if (filtrosActivos().length; as n) {
+            <span class="lista__contador" [attr.aria-label]="n + ' aplicados'">{{ n }}</span>
+          }
+        </button>
+      }
+      @if (!esMovil()) {
+        <button matButton="outlined" type="button" [matMenuTriggerFor]="menuColumnas">
+          <mat-icon>view_column</mat-icon> Columnas
+        </button>
+      }
+      @if (exportable()) {
+        <button matButton="outlined" type="button" [matMenuTriggerFor]="menuExportar">
+          <mat-icon>download</mat-icon> Exportar
+        </button>
+      }
+      <button matButton="outlined" type="button" class="lista__boton-vista" [matMenuTriggerFor]="menuVistas"
+              [attr.aria-label]="'Vistas guardadas. Vista actual: ' + (vistaActiva()?.nombre ?? 'estándar')
+                + (modificada() ? ', con cambios sin guardar' : '')">
+        <mat-icon>bookmarks</mat-icon>
+        <span class="lista__nombre-vista">{{ vistaActiva()?.nombre ?? 'Vista estándar' }}</span>
+        @if (modificada()) { <span class="lista__modificada" aria-hidden="true"></span> }
+      </button>
+    </div>
+  </div>
+
+  @if (filtrosActivos().length) {
+    <div class="lista__chips" role="group" aria-label="Filtros aplicados">
+      @for (activo of filtrosActivos(); track activo.filtro.clave + '·' + activo.valor) {
+        <span class="lista__chip">
+          <span class="lista__chip-texto">{{ activo.filtro.titulo }}: {{ activo.etiqueta }}</span>
+          <button type="button" class="lista__chip-quitar" (click)="quitarFiltro(activo.filtro.clave, activo.valor)"
+                  [attr.aria-label]="'Quitar el filtro ' + activo.filtro.titulo + ': ' + activo.etiqueta">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </span>
+      }
+      <button matButton type="button" class="lista__quitar-todos" (click)="quitarFiltros()">Quitar filtros</button>
+    </div>
+  }
+
+  <!-- Tarjetas: no hay cabecera de tabla, así que el orden se elige aquí -->
+  @if (modoTarjetas() && columnasOrdenables().length) {
+    <div class="lista__orden-movil">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Ordenar por</mat-label>
+        <mat-select [value]="estado().orden?.campo ?? null" (selectionChange)="ordenarPor($event.value)">
+          <mat-option [value]="null">Sin ordenar</mat-option>
+          @for (columna of columnasOrdenables(); track columna.clave) {
+            <mat-option [value]="columna.clave">{{ columna.titulo }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <button matIconButton type="button" (click)="invertirOrden()" [disabled]="!estado().orden"
+              [attr.aria-label]="estado().orden?.direccion === 'DESC'
+                ? 'Orden descendente: cambiar a ascendente' : 'Orden ascendente: cambiar a descendente'">
+        <mat-icon>{{ estado().orden?.direccion === 'DESC' ? 'arrow_downward' : 'arrow_upward' }}</mat-icon>
+      </button>
+    </div>
+  }
+
+  <p class="lista__resumen" aria-live="polite">
+    @if (fuente() || visibles().length === filas().length) {
+      {{ totalFiltrado().toLocaleString('es-ES') }} {{ totalFiltrado() === 1 ? 'resultado' : 'resultados' }}
+    } @else {
+      {{ visibles().length }} de {{ filas().length }}
+    }
+  </p>
+
+  <div class="lista__tabla" role="table" [attr.aria-label]="titulo()" [attr.aria-rowcount]="totalFiltrado() + 1">
+    @if (!modoTarjetas()) {
+      <div role="rowgroup" class="lista__cabecera">
+        <div role="row" aria-rowindex="1" class="lista__fila lista__fila--cabecera"
+             [style.grid-template-columns]="plantillaRejilla()">
+          @for (columna of columnasVisibles(); track columna.clave) {
+            <div role="columnheader" class="lista__celda" [attr.aria-sort]="ordenAria(columna)"
+                 [class.lista__celda--fin]="columna.alinear === 'fin'">
+              @if (columna.ordenable) {
+                <button type="button" class="lista__orden" (click)="alternarOrden(columna)"
+                        [matTooltip]="'Ordenar por ' + columna.titulo.toLowerCase()" matTooltipShowDelay="600">
+                  <span class="lista__texto">{{ columna.titulo }}</span>
+                  <mat-icon class="lista__icono-orden" aria-hidden="true"
+                            [class.lista__icono-orden--activo]="estado().orden?.campo === columna.clave">
+                    {{ estado().orden?.campo === columna.clave && estado().orden?.direccion === 'DESC'
+                      ? 'arrow_downward' : 'arrow_upward' }}
+                  </mat-icon>
+                </button>
+              } @else {
+                <span class="lista__texto">{{ columna.titulo }}</span>
+              }
+            </div>
+          }
+          @if (plantillaAcciones()) {
+            <div role="columnheader" class="lista__celda"><span class="cdk-visually-hidden">Acciones</span></div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (cargando() || cargandoRemoto()) { <mat-progress-bar mode="indeterminate" /> }
+
+    <cdk-virtual-scroll-viewport scrollWindow [itemSize]="altura()" role="rowgroup" class="lista__cuerpo">
+      <div role="row" class="lista__fila" *cdkVirtualFor="let fila of visibles(); trackBy: pista; let i = index"
+           [attr.aria-rowindex]="i + 2" [style.height.px]="altura()" [class.lista__fila--movil]="modoTarjetas()"
+           [style.grid-template-columns]="modoTarjetas() ? null : plantillaRejilla()">
+        @if (modoTarjetas()) {
+          <div role="cell" class="lista__tarjeta">
+            @if (plantillaMovil(); as movil) {
+              <ng-container *ngTemplateOutlet="movil.plantilla; context: { $implicit: fila }" />
+            } @else {
+              <!-- Sin plantilla propia: las primeras columnas, una por línea -->
+              @for (columna of columnasVisibles().slice(0, 3); track columna.clave; let primera = $first) {
+                <span class="lista__texto lista__linea" [class.lista__linea--principal]="primera">
+                  @if (!primera) { <span class="geex-texto-suave">{{ columna.titulo }}: </span> }{{ texto(columna, fila) }}
+                </span>
+              }
+            }
+          </div>
+        } @else {
+          @for (columna of columnasVisibles(); track columna.clave) {
+            <div role="cell" class="lista__celda" [class.lista__celda--fin]="columna.alinear === 'fin'">
+              @if (plantillaDe(columna); as plantilla) {
+                <ng-container *ngTemplateOutlet="plantilla; context: { $implicit: fila }" />
+              } @else {
+                <span class="lista__texto">{{ texto(columna, fila) }}</span>
+              }
+            </div>
+          }
+        }
+        @if (plantillaAcciones(); as acciones) {
+          <div role="cell" class="lista__celda lista__celda--acciones">
+            <ng-container *ngTemplateOutlet="acciones.plantilla; context: { $implicit: fila }" />
+          </div>
+        }
+      </div>
+    </cdk-virtual-scroll-viewport>
+
+    @if (!cargando() && !cargandoRemoto() && !visibles().length) {
+      <div role="row" class="geex-vacio"><span role="cell">{{ textoVacio() }}</span></div>
+    }
+  </div>
+</div>
+
+<mat-menu #menuColumnas="matMenu" xPosition="before">
+  @for (columna of columnas(); track columna.clave) {
+    <button mat-menu-item type="button" role="menuitemcheckbox" [attr.aria-checked]="columnaVisible(columna.clave)"
+            [disabled]="columna.fija" (click)="alternarColumna(columna); $event.stopPropagation()">
+      <mat-icon>{{ columnaVisible(columna.clave) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+      <span>{{ columna.titulo }}</span>
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #menuExportar="matMenu" xPosition="before">
+  <p class="lista__ayuda-menu">Se exporta lo que ves: búsqueda, filtros, orden y columnas.</p>
+  <button mat-menu-item type="button" (click)="solicitarExportacion('EXCEL')">
+    <mat-icon>table_view</mat-icon><span>Excel (.xlsx)</span>
+  </button>
+  <button mat-menu-item type="button" (click)="solicitarExportacion('PDF')">
+    <mat-icon>picture_as_pdf</mat-icon><span>PDF</span>
+  </button>
+</mat-menu>
+
+<mat-menu #menuVistas="matMenu" xPosition="before">
+  <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="!vistaActiva()"
+          (click)="aplicarVista(null)">
+    <mat-icon>{{ vistaActiva() ? 'radio_button_unchecked' : 'radio_button_checked' }}</mat-icon>
+    <span>Vista estándar</span>
+  </button>
+  @for (vista of vistas(); track vista.id) {
+    <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="vista.id === vistaActiva()?.id"
+            (click)="aplicarVista(vista)">
+      <mat-icon>{{ vista.id === vistaActiva()?.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+      <span>{{ vista.nombre }}@if (vista.predeterminada) { · por defecto }</span>
+    </button>
+  }
+  <mat-divider />
+  @if (modificada()) {
+    @if (vistaActiva(); as activa) {
+      <button mat-menu-item type="button" (click)="guardarCambios()">
+        <mat-icon>save</mat-icon><span>Guardar cambios en «{{ activa.nombre }}»</span>
+      </button>
+    }
+    <button mat-menu-item type="button" (click)="aplicarVista(vistaActiva())">
+      <mat-icon>undo</mat-icon><span>Descartar cambios</span>
+    </button>
+  }
+  <button mat-menu-item type="button" (click)="abrirGuardar()">
+    <mat-icon>bookmark_add</mat-icon><span>Guardar como vista nueva…</span>
+  </button>
+  @if (vistaActiva(); as activa) {
+    <button mat-menu-item type="button" (click)="alternarPredeterminada()">
+      <mat-icon>{{ activa.predeterminada ? 'star' : 'star_border' }}</mat-icon>
+      <span>{{ activa.predeterminada ? 'No abrir por defecto' : 'Abrir siempre con esta vista' }}</span>
+    </button>
+    <button mat-menu-item type="button" (click)="eliminarVista()">
+      <mat-icon>delete</mat-icon><span>Eliminar «{{ activa.nombre }}»</span>
+    </button>
+  }
+</mat-menu>
+
+<ng-template #dialogoGuardar>
+  <h2 mat-dialog-title>Guardar vista</h2>
+  <mat-dialog-content>
+    <p class="geex-texto-suave lista__ayuda">Se guardan las columnas, los filtros, el orden y la búsqueda actuales.
+      Solo tú ves tus vistas.</p>
+    <form id="form-vista" class="geex-formulario" (ngSubmit)="guardarNueva()" #formVista="ngForm">
+      <mat-form-field>
+        <mat-label>Nombre de la vista</mat-label>
+        <input matInput name="nombre" [(ngModel)]="nombreVista" required maxlength="60" cdkFocusInitial
+               #campoNombre="ngModel" />
+        <mat-hint align="end">{{ nombreVista.length }} / 60</mat-hint>
+        @if (campoNombre.invalid) { <mat-error>Pon un nombre a la vista</mat-error> }
+      </mat-form-field>
+      <mat-checkbox name="predeterminada" [(ngModel)]="vistaPredeterminada">
+        Abrir siempre el listado con esta vista
+      </mat-checkbox>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="submit" form="form-vista" [disabled]="guardando() || !nombreVista.trim()">
+      <mat-icon>bookmark_add</mat-icon> Guardar
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #dialogoFiltros>
+  <h2 mat-dialog-title>Filtros</h2>
+  <mat-dialog-content>
+    <div class="geex-formulario">
+      @for (filtro of filtros(); track filtro.clave) {
+        <mat-form-field>
+          <mat-label>{{ filtro.titulo }}</mat-label>
+          <mat-select multiple [(ngModel)]="borradorFiltros[filtro.clave]" [placeholder]="'Todos'">
+            @for (opcion of filtro.opciones; track opcion.valor) {
+              <mat-option [value]="opcion.valor">{{ opcion.etiqueta }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>Sin elegir nada, se muestran todos</mat-hint>
+        </mat-form-field>
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" (click)="borradorFiltros = {}">Quitar todos</button>
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="button" (click)="aplicarFiltros()"><mat-icon>check</mat-icon> Aplicar</button>
+  </mat-dialog-actions>
+</ng-template>

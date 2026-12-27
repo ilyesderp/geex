@@ -37,3 +37,29 @@ jobs:
         with:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
+
+  # Vulnerabilidades de las imágenes Docker (sistema base y librerías). Falla si hay alguna alta o crítica
+  # con arreglo disponible. Trivy se ejecuta con su imagen oficial fijada por digest y NO con la acción
+  # aquasecurity/trivy-action: en marzo de 2026 se secuestraron 76 de sus 77 etiquetas (CVE-2026-33634).
+  imagenes:
+    name: Seguridad · imágenes de contenedor (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        componente: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Construir la imagen
+        run: |
+          docker build -f ${{ matrix.componente }}/Dockerfile -t geex-${{ matrix.componente }}:analisis .
+          docker save geex-${{ matrix.componente }}:analisis -o imagen.tar
+
+      - name: Analizar con Trivy 0.74.0
+        run: |
+          docker run --rm -v "$PWD/imagen.tar:/imagen.tar:ro" \
+            aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 \
+            image --input /imagen.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            --no-progress --skip-version-check --timeout 20m

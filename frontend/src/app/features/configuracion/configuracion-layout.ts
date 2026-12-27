@@ -103,7 +103,9 @@ export class ConfiguracionLayout {
     { ruta: 'usuarios', nombre: 'Usuarios', icono: 'group', permiso: 'USUARIOS_GESTIONAR' },
     { ruta: 'roles', nombre: 'Roles y permisos', icono: 'admin_panel_settings', permiso: 'PERMISOS_GESTIONAR' },
     { ruta: 'listas', nombre: 'Listas desplegables', icono: 'list_alt' },
+    { ruta: 'campos', nombre: 'Campos personalizados', icono: 'dynamic_form' },
     { ruta: 'calendario', nombre: 'Calendario laboral', icono: 'calendar_month' },
+    { ruta: 'plazos', nombre: 'Reglas de plazos', icono: 'rule', permiso: 'PLAZOS_VER' },
     { ruta: 'auditoria', nombre: 'Auditoría', icono: 'policy', permiso: 'AUDITORIA_VER' },
   ];
 

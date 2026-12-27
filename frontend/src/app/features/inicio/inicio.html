@@ -13,6 +13,11 @@
         <span class="mosaico__icono"><mat-icon aria-hidden="true">{{ modulo.icono }}</mat-icon></span>
         <span class="mosaico__nombre">{{ modulo.nombre }}</span>
         <span class="mosaico__descripcion">{{ modulo.descripcion }}</span>
+        @if (avisos()[modulo.clave]; as aviso) {
+          <span class="mosaico__aviso" [class.mosaico__aviso--urgente]="aviso.urgente">
+            <mat-icon aria-hidden="true">{{ aviso.urgente ? 'error' : 'notifications' }}</mat-icon> {{ aviso.texto }}
+          </span>
+        }
         <span class="mosaico__abrir">Abrir <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
       </a>
     }

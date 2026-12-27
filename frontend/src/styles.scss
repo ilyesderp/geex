@@ -281,8 +281,9 @@ a {
     padding: 16px;
   }
 
+  // minmax(0, …): con 1fr un desplegable con un valor largo ensancharía la columna y se saldría por la derecha
   .geex-formulario--2col {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -405,4 +406,26 @@ a {
  */
 .mat-mdc-dialog-container.mat-mdc-dialog-container .mat-mdc-dialog-title + .mat-mdc-dialog-content {
   padding-top: 8px;
+}
+
+/*
+ * Etiqueta de un campo vacío: se corta con «…» antes del icono del final (el del calendario, por ejemplo). En
+ * un móvil estrecho una etiqueta larga pasaba por debajo del icono.
+ */
+.mat-mdc-form-field .mat-mdc-floating-label.mdc-floating-label:not(.mdc-floating-label--float-above) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*
+ * Valor de un desplegable: en bloque, para que se acorte con «…» dentro del campo. Material lo pinta en
+ * línea, y al estrechar la ventana su caja seguía midiendo el texto entero y se salía por la derecha.
+ */
+.mat-mdc-select .mat-mdc-select-value-text,
+.mat-mdc-select .mat-mdc-select-min-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

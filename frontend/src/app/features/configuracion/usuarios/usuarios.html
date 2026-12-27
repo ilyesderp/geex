@@ -10,73 +10,55 @@
   </div>
 
   <div class="geex-tarjeta">
-    <!-- Buscador sin etiqueta flotante (patrón habitual): el texto de ayuda va en el placeholder -->
-    <mat-form-field class="buscador geex-buscador">
-      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
-      <input matInput type="search" placeholder="Buscar por nombre, correo o rol" aria-label="Buscar usuarios"
-             (input)="filtrar($any($event.target).value)" />
-    </mat-form-field>
-
-    @if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
-    <div class="geex-tabla-contenedor" tabindex="0" role="region" aria-label="Usuarios del despacho">
-      <table mat-table [dataSource]="datos" matSort class="geex-tabla">
-        <ng-container matColumnDef="nombre">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
-          <td mat-cell *matCellDef="let u">
-            <span class="persona">
-              <span>
-                <strong>{{ u.nombre }} {{ u.apellidos }}</strong>
-                @if (u.esUstedMismo) { <span class="usted">(tú)</span> }
-              </span>
-              <small>{{ u.email }}</small>
-              <span class="geex-solo-movil resumen-movil">
-                {{ u.rolEtiqueta }}
-                <span class="geex-etiqueta" [class]="claseEstado(u.estado)">{{ textoEstado(u.estado) }}</span>
-              </span>
-            </span>
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="rolEtiqueta">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="geex-oculto-movil">Rol</th>
-          <td mat-cell *matCellDef="let u" class="geex-oculto-movil">{{ u.rolEtiqueta }}</td>
-        </ng-container>
-        <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="geex-oculto-movil">Estado</th>
-          <td mat-cell *matCellDef="let u" class="geex-oculto-movil"><span class="geex-etiqueta" [class]="claseEstado(u.estado)">{{ textoEstado(u.estado) }}</span></td>
-        </ng-container>
-        <ng-container matColumnDef="ultimoAcceso">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="geex-oculto-movil">Último acceso</th>
-          <td mat-cell *matCellDef="let u" class="geex-oculto-movil">{{ u.ultimoAcceso ? (u.ultimoAcceso | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
-        </ng-container>
-        <ng-container matColumnDef="acciones">
-          <th mat-header-cell *matHeaderCellDef class="col-acciones"><span class="cdk-visually-hidden">Acciones</span></th>
-          <td mat-cell *matCellDef="let u" class="col-acciones">
-            <button matIconButton type="button" [matMenuTriggerFor]="menu" aria-label="Acciones del usuario">
-              <mat-icon>more_vert</mat-icon>
-            </button>
-            <mat-menu #menu="matMenu" xPosition="before">
-              <button mat-menu-item (click)="abrirCambioRol(u)"><mat-icon>badge</mat-icon>Cambiar rol</button>
-              @if (u.estado === 'PENDIENTE_ACTIVACION') {
-                <button mat-menu-item (click)="reenviar(u)"><mat-icon>forward_to_inbox</mat-icon>Reenviar invitación</button>
-              }
-              @if (!u.esUstedMismo) {
-                @if (u.estado === 'DESACTIVADO') {
-                  <button mat-menu-item (click)="reactivar(u)"><mat-icon>check_circle</mat-icon>Reactivar acceso</button>
-                } @else {
-                  <button mat-menu-item (click)="desactivar(u)"><mat-icon>block</mat-icon>Desactivar acceso</button>
-                }
-              }
-            </mat-menu>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="columnas" class="geex-oculto-movil"></tr>
-        <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
-        <tr class="mat-mdc-row" *matNoDataRow>
-          <td class="geex-vacio" [attr.colspan]="columnas.length">No hay usuarios que coincidan con la búsqueda.</td>
-        </tr>
-      </table>
-    </div>
+    <geex-lista listaId="USUARIOS" titulo="Usuarios del despacho" placeholderBusqueda="Buscar por nombre, correo o rol"
+                textoVacio="No hay usuarios que coincidan con la búsqueda." [columnas]="columnas" [filtros]="filtros"
+                [filas]="usuarios()" [identificador]="idUsuario" [cargando]="cargando()" [textoBusqueda]="textoBusqueda"
+                [ordenInicial]="{ campo: 'nombre', direccion: 'ASC' }" [alturaFila]="64" [alturaFilaMovil]="92">
+      <ng-template geexCelda="nombre" [geexCeldaDe]="usuarios()" let-u>
+        <span class="persona">
+          <span class="persona__nombre">
+            <strong>{{ u.nombre }} {{ u.apellidos }}</strong>
+            @if (u.esUstedMismo) { <span class="usted">(tú)</span> }
+          </span>
+          <small>{{ u.email }}</small>
+        </span>
+      </ng-template>
+      <ng-template geexCelda="estado" [geexCeldaDe]="usuarios()" let-u>
+        <span class="geex-etiqueta" [class]="claseEstado(u.estado)">{{ textoEstado(u.estado) }}</span>
+      </ng-template>
+      <ng-template geexFilaMovil [geexFilaMovilDe]="usuarios()" let-u>
+        <span class="persona">
+          <span class="persona__nombre">
+            <strong>{{ u.nombre }} {{ u.apellidos }}</strong>
+            @if (u.esUstedMismo) { <span class="usted">(tú)</span> }
+          </span>
+          <small>{{ u.email }}</small>
+          <span class="resumen-movil">
+            <span class="resumen-movil__rol">{{ u.rolEtiqueta }}</span>
+            <span class="geex-etiqueta" [class]="claseEstado(u.estado)">{{ textoEstado(u.estado) }}</span>
+          </span>
+        </span>
+      </ng-template>
+      <ng-template geexAccionesFila [geexAccionesFilaDe]="usuarios()" let-u>
+        <button matIconButton type="button" [matMenuTriggerFor]="menu"
+                [attr.aria-label]="'Acciones de ' + u.nombre + ' ' + u.apellidos">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" xPosition="before">
+          <button mat-menu-item (click)="abrirCambioRol(u)"><mat-icon>badge</mat-icon>Cambiar rol</button>
+          @if (u.estado === 'PENDIENTE_ACTIVACION') {
+            <button mat-menu-item (click)="reenviar(u)"><mat-icon>forward_to_inbox</mat-icon>Reenviar invitación</button>
+          }
+          @if (!u.esUstedMismo) {
+            @if (u.estado === 'DESACTIVADO') {
+              <button mat-menu-item (click)="reactivar(u)"><mat-icon>check_circle</mat-icon>Reactivar acceso</button>
+            } @else {
+              <button mat-menu-item (click)="desactivar(u)"><mat-icon>block</mat-icon>Desactivar acceso</button>
+            }
+          }
+        </mat-menu>
+      </ng-template>
+    </geex-lista>
   </div>
 </section>
 

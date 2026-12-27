@@ -97,8 +97,9 @@ class IdentidadModuleConfig {
     /** No es candidato por defecto: solo se inyectan los proxies transaccionales de sus puertos. */
     @Bean(defaultCandidate = false)
     GestionPermisosService gestionPermisosService(MatrizPermisosRepository matrices, UsuarioRepository usuarios,
-                                                  ContextoUsuario contexto, PublicadorEventos eventos, Clock reloj) {
-        return new GestionPermisosService(matrices, usuarios, contexto, eventos, reloj);
+                                                  MembresiaRepository membresias, ContextoUsuario contexto,
+                                                  PublicadorEventos eventos, Clock reloj) {
+        return new GestionPermisosService(matrices, usuarios, membresias, contexto, eventos, reloj);
     }
 
     @Bean

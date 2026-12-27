@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import {
+  exigirAccesoConfiguracion,
   exigirInstalado,
   exigirPermiso,
   exigirSesion,
@@ -56,6 +57,7 @@ export const routes: Routes = [
       {
         path: 'configuracion',
         data: { titulo: 'Configuración', icono: 'settings' },
+        canActivate: [exigirAccesoConfiguracion],
         loadComponent: () => import('./features/configuracion/configuracion-layout').then((m) => m.ConfiguracionLayout),
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'despacho' },
@@ -84,9 +86,20 @@ export const routes: Routes = [
             loadComponent: () => import('./features/configuracion/listas/listas').then((m) => m.Listas),
           },
           {
+            path: 'campos',
+            title: 'Campos personalizados · GEEX',
+            loadComponent: () => import('./features/configuracion/campos/campos').then((m) => m.CamposPersonalizados),
+          },
+          {
             path: 'calendario',
             title: 'Calendario laboral · GEEX',
             loadComponent: () => import('./features/configuracion/calendario/calendario').then((m) => m.Calendario),
+          },
+          {
+            path: 'plazos',
+            title: 'Reglas de plazos · GEEX',
+            canActivate: [exigirPermiso('PLAZOS_VER')],
+            loadComponent: () => import('./features/configuracion/reglas-plazos/reglas-plazos').then((m) => m.ReglasPlazos),
           },
           {
             path: 'auditoria',
@@ -95,6 +108,98 @@ export const routes: Routes = [
             loadComponent: () => import('./features/configuracion/auditoria/auditoria').then((m) => m.Auditoria),
           },
         ],
+      },
+      {
+        path: 'contactos',
+        data: { titulo: 'Contactos', icono: 'groups' },
+        canActivate: [exigirPermiso('CONTACTOS_VER')],
+        children: [
+          {
+            path: '',
+            title: 'Contactos · GEEX',
+            loadComponent: () => import('./features/contactos/contactos-lista').then((m) => m.ContactosLista),
+          },
+          {
+            path: 'papelera',
+            title: 'Papelera de contactos · GEEX',
+            canActivate: [exigirPermiso('CONTACTOS_BORRAR')],
+            loadComponent: () => import('./features/contactos/papelera').then((m) => m.PapeleraContactos),
+          },
+          {
+            path: 'nuevo',
+            title: 'Nuevo contacto · GEEX',
+            canActivate: [exigirPermiso('CONTACTOS_EDITAR')],
+            canDeactivate: [confirmarSalidaSinGuardar],
+            loadComponent: () => import('./features/contactos/ficha/general').then((m) => m.GeneralContacto),
+          },
+          {
+            path: ':id',
+            title: 'Ficha de contacto · GEEX',
+            loadComponent: () => import('./features/contactos/ficha/ficha-layout').then((m) => m.FichaContactoLayout),
+            children: [
+              { path: '', pathMatch: 'full', redirectTo: 'general' },
+              {
+                path: 'general',
+                canDeactivate: [confirmarSalidaSinGuardar],
+                loadComponent: () => import('./features/contactos/ficha/general').then((m) => m.GeneralContacto),
+              },
+              {
+                path: 'vinculados',
+                loadComponent: () => import('./features/contactos/ficha/vinculados').then((m) => m.VinculadosContacto),
+              },
+              {
+                path: 'notas',
+                loadComponent: () => import('./features/contactos/ficha/notas').then((m) => m.NotasContacto),
+              },
+              {
+                path: 'residencia',
+                canDeactivate: [confirmarSalidaSinGuardar],
+                loadComponent: () => import('./features/contactos/ficha/residencia').then((m) => m.ResidenciaContacto),
+              },
+              {
+                path: 'nacionalidad',
+                canDeactivate: [confirmarSalidaSinGuardar],
+                loadComponent: () => import('./features/contactos/ficha/nacionalidad').then((m) => m.NacionalidadContacto),
+              },
+              {
+                path: 'lopd',
+                loadComponent: () => import('./features/contactos/ficha/lopd').then((m) => m.LopdContacto),
+              },
+              {
+                path: 'otros',
+                canDeactivate: [confirmarSalidaSinGuardar],
+                loadComponent: () => import('./features/contactos/ficha/otros-datos').then((m) => m.OtrosDatosContacto),
+              },
+              // Apartados de fases posteriores: explican qué tendrán
+              ...['tareas', 'avisos', 'documentos', 'expedientes', 'facturacion', 'mail', 'chat', 'difusion',
+                'firma'].map((path) => ({
+                path,
+                loadComponent: () => import('./features/contactos/ficha/seccion-pendiente').then((m) => m.SeccionPendiente),
+              })),
+            ],
+          },
+        ],
+      },
+      {
+        path: 'renovaciones',
+        title: 'Renovaciones · GEEX',
+        data: { titulo: 'Renovaciones', icono: 'autorenew', modo: 'RENOVACIONES' },
+        canActivate: [exigirPermiso('PLAZOS_VER')],
+        loadComponent: () => import('./features/plazos/listado-plazos').then((m) => m.ListadoPlazos),
+      },
+      {
+        path: 'nacionalidades',
+        title: 'Nacionalidades · GEEX',
+        data: { titulo: 'Nacionalidades', icono: 'badge', modo: 'NACIONALIDADES' },
+        canActivate: [exigirPermiso('PLAZOS_VER')],
+        loadComponent: () => import('./features/plazos/listado-plazos').then((m) => m.ListadoPlazos),
+      },
+      {
+        path: 'plazos',
+        title: 'Plazos · GEEX',
+        data: { titulo: 'Plazos', icono: 'schedule', modo: 'PLAZOS' },
+        canActivate: [exigirPermiso('PLAZOS_VER')],
+        loadComponent: () => import('./features/plazos/listado-plazos').then((m) => m.ListadoPlazos),
       },
       {
         path: 'mi-cuenta',
