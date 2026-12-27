@@ -16,6 +16,8 @@ RUN ./mvnw -B -ntp -q package -DskipTests \
 
 # ── 2. Ejecución ────────────────────────────────────────────────────────────
 FROM eclipse-temurin:25-jre-noble
+# Parches de seguridad de Ubuntu publicados después de la imagen base (los exige el análisis de Trivy)
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system geex && useradd --system --gid geex --uid 10001 geex
 WORKDIR /app
 
